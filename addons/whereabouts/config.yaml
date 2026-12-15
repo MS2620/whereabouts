@@ -1,0 +1,60 @@
+name: "Whereabouts"
+version: "2.0.0"
+slug: "whereabouts"
+description: "Self-hosted Life360 alternative with built-in multi-region Valhalla map matching and online/offline maps"
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+ingress: true
+ingress_port: 8099
+panel_icon: "mdi:map-marker-path"
+panel_title: "Whereabouts"
+homeassistant_api: true
+services:
+  - mqtt:want
+map:
+  - type: share
+    read_only: true
+ports:
+  8125/tcp: 8125
+ports_description:
+  8125/tcp: "Token-authenticated mobile telemetry ingestion endpoint (never expose UI port 8099)"
+backup_exclude:
+  - "maps/*"
+options:
+  valhalla_mode: "auto"
+  map_mode: "auto"
+  valhalla_url: ""
+  pmtiles_path: "/share/whereabouts/gb.pmtiles"
+  tiles_tar: ""
+  server_threads: 2
+  max_cache_size_mb: 512
+  catalog_url: ""
+  worker_url: ""
+  units: "imperial"
+  speed_tolerance_pct: 10
+  speed_tolerance_mph: 2
+  trip_dwell_seconds: 180
+  zone_dwell_seconds: 90
+  harsh_brake_mps2: -3.5
+  rapid_accel_mps2: 3.0
+schema:
+  valhalla_mode: list(auto|local|remote|off)
+  map_mode: list(auto|online|offline)
+  valhalla_url: str
+  pmtiles_path: str
+  tiles_tar: str
+  server_threads: int(1,4)
+  max_cache_size_mb: int(256,2048)
+  catalog_url: str
+  worker_url: str
+  units: list(imperial|metric)
+  speed_tolerance_pct: int(0,25)
+  speed_tolerance_mph: int(0,10)
+  trip_dwell_seconds: int(60,600)
+  zone_dwell_seconds: int(30,300)
+  harsh_brake_mps2: float(-8.0,-1.5)
+  rapid_accel_mps2: float(1.5,8.0)

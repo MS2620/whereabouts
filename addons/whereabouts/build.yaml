@@ -1,0 +1,3 @@
+build_from:
+  amd64: ghcr.io/valhalla/valhalla-scripted:3.9.3
+  aarch64: ghcr.io/valhalla/valhalla-scripted:3.9.3

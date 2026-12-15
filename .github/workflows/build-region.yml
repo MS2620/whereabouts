@@ -1,0 +1,211 @@
+name: Build region
+
+on:
+  repository_dispatch:
+    types: [build_region]
+  workflow_dispatch:
+    inputs:
+      region_id:
+        description: "Geofabrik region id to rebuild (e.g. europe/portugal)"
+        required: false
+        type: string
+      seed_popular:
+        description: "Build every region flagged seed_popular"
+        required: false
+        default: false
+        type: boolean
+  schedule:
+    # Monthly refresh of the currently hosted regions (03:00 UTC on the 1st).
+    - cron: "0 3 1 * *"
+
+run-name: >-
+  build-region ${{ github.event.client_payload.region_id || inputs.region_id || (inputs.seed_popular && 'seed_popular') || 'scheduled' }}
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      regions: ${{ steps.plan.outputs.regions }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Plan region builds
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PAYLOAD_REGION: ${{ github.event.client_payload.region_id }}
+          INPUT_REGION: ${{ github.event.inputs.region_id }}
+          INPUT_SEED: ${{ github.event.inputs.seed_popular }}
+        run: |
+          set -euo pipefail
+          python - <<'PY' > "${RUNNER_TEMP}/regions.json"
+          import json
+          import os
+          import sys
+          import tempfile
+          from pathlib import Path
+
+          sys.path.insert(0, "tools/ci")
+          import build_and_publish_region as b
+
+          def existing_ids(repo):
+              if not repo:
+                  return []
+              with tempfile.TemporaryDirectory() as tmp:
+                  catalog = b.load_catalog(repo, Path(tmp))
+                  return sorted(catalog["regions"].keys())
+
+          event = os.environ.get("EVENT_NAME", "")
+          repo = os.environ.get("REPO", "")
+          payload = (os.environ.get("PAYLOAD_REGION") or "").strip()
+          in_region = (os.environ.get("INPUT_REGION") or "").strip()
+          in_seed = (os.environ.get("INPUT_SEED") or "false").strip().lower() == "true"
+
+          if event == "repository_dispatch":
+              requested = [payload] if payload else []
+              strict = True
+          elif event == "workflow_dispatch":
+              if in_region:
+                  requested = [in_region]
+                  strict = True
+              elif in_seed:
+                  requested = b.seed_popular_ids()
+                  strict = False
+              else:
+                  requested = []
+                  strict = False
+          elif event == "schedule":
+              requested = existing_ids(repo) or b.seed_popular_ids()
+              strict = False
+          else:
+              requested = []
+              strict = False
+
+          regions = b.load_regions()
+          selected = []
+          unknown = []
+          for rid in requested:
+              if rid in regions:
+                  selected.append(rid)
+              else:
+                  unknown.append(rid)
+
+          if unknown and strict:
+              print(f"unknown region id(s): {', '.join(unknown)}", file=sys.stderr)
+              sys.exit(1)
+          if not selected:
+              print("no regions selected; nothing to build", file=sys.stderr)
+
+          print(json.dumps(sorted(set(selected))))
+          PY
+          regions="$(cat "${RUNNER_TEMP}/regions.json")"
+          echo "regions=${regions}" >> "$GITHUB_OUTPUT"
+          echo "Planned regions: ${regions}"
+
+  build:
+    needs: plan
+    if: fromJson(needs.plan.outputs.regions) != fromJson('[]')
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        region: ${{ fromJson(needs.plan.outputs.regions) }}
+    concurrency:
+      group: build-region-${{ matrix.region }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Add 12 GB swap
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 12G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=12288
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+
+      - name: Install zstd
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zstd
+
+      - name: Resolve artifact slug
+        id: slug
+        run: echo "slug=region-meta-$(printf '%s' '${{ matrix.region }}' | tr '/' '-')" >> "$GITHUB_OUTPUT"
+
+      - name: Build and publish ${{ matrix.region }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          PUBLIC_CDN_BASE: ${{ vars.PUBLIC_CDN_BASE }}
+        run: |
+          set -euo pipefail
+          slug="$(printf '%s' '${{ matrix.region }}' | tr '/' '-')"
+          python tools/ci/build_and_publish_region.py \
+            --region "${{ matrix.region }}" \
+            --work-dir "${RUNNER_TEMP}/work" \
+            --repo "$REPO" \
+            --out-meta "${RUNNER_TEMP}/meta/${slug}.json"
+
+      - name: Upload metadata fragment
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.slug.outputs.slug }}
+          path: ${{ runner.temp }}/meta/
+          if-no-files-found: error
+
+  publish-catalog:
+    needs: [plan, build]
+    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: whereabouts-catalog-lock
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download metadata fragments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: region-meta-*
+          path: ${{ runner.temp }}/meta
+          merge-multiple: true
+
+      - name: Merge and publish catalog
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python tools/ci/build_and_publish_region.py \
+            --merge-catalog "${RUNNER_TEMP}/meta" \
+            --allow-empty \
+            --repo "${{ github.repository }}"

@@ -1,0 +1,195 @@
+{
+  "units": "kilometers",
+  "shape": "mau}lBdeiiEiAe`@WcL[gQG}YKmHIeLNcW`@qO\\gJPmCbAmKh@cGzAgLpAaI~C{QjAiFdAwExMck@",
+  "confidence_score": 0.97,
+  "admins": [
+    {
+      "country_code": "GB",
+      "country_text": "United Kingdom",
+      "state_code": "SCT",
+      "state_text": "Scotland"
+    }
+  ],
+  "edges": [
+    {
+      "names": [
+        "A96"
+      ],
+      "length": 0.087476,
+      "speed": 48,
+      "speed_limit": 32,
+      "road_class": "trunk",
+      "way_id": 1205469041,
+      "begin_shape_index": 0,
+      "end_shape_index": 4
+    },
+    {
+      "names": [
+        "Alexandra Road",
+        "A96"
+      ],
+      "length": 0.205646,
+      "speed": 48,
+      "speed_limit": 32,
+      "road_class": "trunk",
+      "way_id": 109713055,
+      "begin_shape_index": 4,
+      "end_shape_index": 18
+    }
+  ],
+  "matched_points": [
+    {
+      "lon": -3.3147866,
+      "lat": 57.6502147,
+      "type": "matched",
+      "edge_index": 0,
+      "distance_along_edge": 0.0,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3142562,
+      "lat": 57.6502524,
+      "type": "matched",
+      "edge_index": 0,
+      "distance_along_edge": 0.363935,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.314046,
+      "lat": 57.6502643,
+      "type": "matched",
+      "edge_index": 0,
+      "distance_along_edge": 0.507707,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3137536,
+      "lat": 57.6502778,
+      "type": "matched",
+      "edge_index": 0,
+      "distance_along_edge": 0.707329,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3133234,
+      "lat": 57.6502824,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.0,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3131721,
+      "lat": 57.6502882,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.043887,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3129606,
+      "lat": 57.6502933,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.105142,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3125754,
+      "lat": 57.6502846,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.21669,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3123102,
+      "lat": 57.6502677,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.293961,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3121297,
+      "lat": 57.6502528,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.346803,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3120591,
+      "lat": 57.6502436,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.367826,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3118604,
+      "lat": 57.6502104,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.428053,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3117295,
+      "lat": 57.6501886,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.467718,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3115176,
+      "lat": 57.6501434,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.533718,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3113569,
+      "lat": 57.6501018,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.585369,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3110553,
+      "lat": 57.6500224,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.68262,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3109377,
+      "lat": 57.649984,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.72248,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.31083,
+      "lat": 57.6499489,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 0.758965,
+      "distance_from_trace_point": 4.2
+    },
+    {
+      "lon": -3.3101243,
+      "lat": 57.649712,
+      "type": "matched",
+      "edge_index": 1,
+      "distance_along_edge": 1.0,
+      "distance_from_trace_point": 4.2
+    }
+  ],
+  "alternate_paths": []
+}

@@ -1,0 +1,5 @@
+# Repository metadata for the Home Assistant Community Add-on publishing system.
+# Replace OWNER with the repository owner GitHub account before publishing.
+name: "Whereabouts"
+url: "https://github.com/MS2620/whereabouts"
+maintainer: "Whereabouts"

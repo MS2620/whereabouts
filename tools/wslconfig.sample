@@ -1,0 +1,15 @@
+# Copy to %USERPROFILE%\.wslconfig on the asset builder PC, adjust to your RAM,
+# then run `wsl --shutdown` and restart Docker Desktop.
+#
+# Docker Desktop allocates roughly half of system RAM to WSL2 by default. A
+# Great Britain Valhalla build peaks at 10-16 GB, so a 16 GB PC needs the
+# higher limits below to avoid the OOM killer. Do not raise these beyond
+# (physical RAM - 3 GB) so Windows itself keeps working.
+[wsl2]
+memory=12GB
+swap=8GB
+# Optional: keep the WSL virtual disk from growing unbounded.
+# (Only applied when the distribution is shut down.)
+#
+# [experimental]
+# autoMemoryReclaim=gradual

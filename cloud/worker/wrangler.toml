@@ -1,0 +1,31 @@
+# Cloudflare Worker: Whereabouts region relay.
+#
+# Public, rate-limited front door for the "build me a region" flow. It never
+# stores or logs IP addresses: CF-Connecting-IP is hashed in memory with an
+# hourly salt and only the hash is used for the rate-limit counters.
+#
+# Deploy:  cd cloud/worker && wrangler deploy
+# Secret:  wrangler secret put GITHUB_TOKEN   (fine-grained PAT: Contents: write, Actions: read)
+
+name = "whereabouts-region-relay"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Non-secret configuration only. GITHUB_TOKEN is a Worker secret and must be
+# set with `wrangler secret put`, never committed here.
+[vars]
+# owner/name of the repository that hosts the region builds and releases.
+GITHUB_REPO = "MS2620/whereabouts"
+# Public URL of the merged catalog asset (see build_and_publish_region.py).
+CATALOG_URL = "https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json"
+# Hourly caps for POST /request.
+MAX_GLOBAL_PER_HOUR = "10"
+MAX_IP_PER_HOUR = "3"
+
+# Optional durable rate-limit counters shared across isolates/colos. Without
+# this binding the Worker falls back to the Cache API (per-colo, best effort).
+#   wrangler kv namespace create RATE_LIMIT_KV
+# then uncomment and paste the returned id:
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT_KV"
+# id = "<namespace-id>"

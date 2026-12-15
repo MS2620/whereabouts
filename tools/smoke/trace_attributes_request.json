@@ -1,0 +1,129 @@
+{
+  "costing": "auto",
+  "shape_match": "map_snap",
+  "use_timestamps": true,
+  "units": "kilometers",
+  "trace_options": {
+    "gps_accuracy": 10.0,
+    "search_radius": 45.0,
+    "breakage_distance": 2000.0,
+    "interpolation_distance": 10.0,
+    "turn_penalty_factor": 200
+  },
+  "filters": {
+    "action": "include",
+    "attributes": [
+      "edge.names",
+      "edge.length",
+      "edge.speed_limit",
+      "edge.speed",
+      "edge.road_class",
+      "edge.way_id",
+      "edge.begin_shape_index",
+      "edge.end_shape_index",
+      "matched.point",
+      "matched.edge_index",
+      "matched.distance_along_edge",
+      "matched.type",
+      "shape",
+      "confidence_score"
+    ]
+  },
+  "shape": [
+    {
+      "lat": 57.6502147,
+      "lon": -3.3147866,
+      "time": 1797287000
+    },
+    {
+      "lat": 57.6502524,
+      "lon": -3.3142562,
+      "time": 1797287004
+    },
+    {
+      "lat": 57.6502643,
+      "lon": -3.314046,
+      "time": 1797287005
+    },
+    {
+      "lat": 57.6502778,
+      "lon": -3.3137536,
+      "time": 1797287007
+    },
+    {
+      "lat": 57.6502824,
+      "lon": -3.3133234,
+      "time": 1797287010
+    },
+    {
+      "lat": 57.6502882,
+      "lon": -3.3131721,
+      "time": 1797287011
+    },
+    {
+      "lat": 57.6502933,
+      "lon": -3.3129606,
+      "time": 1797287012
+    },
+    {
+      "lat": 57.6502846,
+      "lon": -3.3125754,
+      "time": 1797287015
+    },
+    {
+      "lat": 57.6502677,
+      "lon": -3.3123102,
+      "time": 1797287017
+    },
+    {
+      "lat": 57.6502528,
+      "lon": -3.3121297,
+      "time": 1797287018
+    },
+    {
+      "lat": 57.6502436,
+      "lon": -3.3120591,
+      "time": 1797287018
+    },
+    {
+      "lat": 57.6502104,
+      "lon": -3.3118604,
+      "time": 1797287020
+    },
+    {
+      "lat": 57.6501886,
+      "lon": -3.3117295,
+      "time": 1797287021
+    },
+    {
+      "lat": 57.6501434,
+      "lon": -3.3115176,
+      "time": 1797287022
+    },
+    {
+      "lat": 57.6501018,
+      "lon": -3.3113569,
+      "time": 1797287023
+    },
+    {
+      "lat": 57.6500224,
+      "lon": -3.3110553,
+      "time": 1797287025
+    },
+    {
+      "lat": 57.649984,
+      "lon": -3.3109377,
+      "time": 1797287026
+    },
+    {
+      "lat": 57.6499489,
+      "lon": -3.31083,
+      "time": 1797287027
+    },
+    {
+      "lat": 57.649712,
+      "lon": -3.3101243,
+      "time": 1797287033
+    }
+  ]
+}

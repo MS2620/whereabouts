@@ -1,0 +1,22 @@
+name: "Valhalla GB Map Matcher"
+version: "1.0.1"
+slug: "valhalla_gb"
+description: "Local Valhalla Meili HMM map matching engine serving pre-built Great Britain tiles"
+arch:
+  - amd64
+startup: services
+boot: auto
+init: false
+timeout: 30
+watchdog: "http://[HOST]:[PORT:8002]/status"
+map:
+  - type: share
+    read_only: true
+options:
+  tiles_tar: "/share/valhalla/valhalla_tiles.tar"
+  server_threads: 2
+  max_cache_size_mb: 512
+schema:
+  tiles_tar: str
+  server_threads: int(1,4)
+  max_cache_size_mb: int(256,2048)

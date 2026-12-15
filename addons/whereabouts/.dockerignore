@@ -1,0 +1,30 @@
+# Build context hygiene: the image must be reproducible from the Linux base images and
+# must never pick up host-built artefacts, local state or secrets.
+#
+# frontend/node_modules is the critical one: it is installed on the developer's host
+# (Windows binaries such as @esbuild/win32-x64). Letting it into the context overwrites the
+# node stage's Linux `npm ci` output and breaks `vite build` with "esbuild for another
+# platform". frontend/dist is equally stale: the image builds its own.
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Python caches from the host interpreter (e.g. cpython-314 .pyc) are never valid in-image.
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+
+# Local test/dev output and data that must not be baked into the image.
+static/
+tests/
+*.db
+*.db-wal
+*.db-shm
+options.json
+*.pmtiles
+
+# VCS and editor noise.
+.git/
+.gitignore
+*.pdf
+README.md

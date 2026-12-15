@@ -23,8 +23,8 @@ class Options:
     tiles_tar: str = ""
     server_threads: int = 2
     max_cache_size_mb: int = 512
-    catalog_url: str = ""
-    worker_url: str = ""
+    catalog_url: str = "https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json"
+    worker_url: str = "https://whereabouts-region-relay.mauro-sousa97.workers.dev/"
     units: str = "imperial"
     speed_tolerance_pct: float = 10.0
     speed_tolerance_mph: float = 2.0

@@ -54,7 +54,7 @@ class ValhallaManager:
         max_cache_size_mb: int = 512,
         listen_port: int = 8002,
         legacy_tiles_tar: str = "/share/valhalla/valhalla_tiles.tar",
-        min_tiles_bytes: int = 1048576,
+        min_tiles_bytes: int = 65536,
         http_transport: Any = None,
     ) -> None:
         self.data_dir = Path(data_dir)

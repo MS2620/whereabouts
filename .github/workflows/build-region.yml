@@ -137,10 +137,44 @@ jobs:
       - name: Add 12 GB swap
         run: |
           set -euo pipefail
-          sudo fallocate -l 12G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=12288
-          sudo chmod 600 /swapfile
-          sudo mkswap /swapfile
-          sudo swapon /swapfile
+          swapon --show || true
+          free -h
+          df -h / /mnt 2>/dev/null || df -h /
+
+          existing_mb=$(awk '/^SwapTotal:/ {print int($2/1024)}' /proc/meminfo)
+          target_mb=12288
+          need_mb=$((target_mb - existing_mb))
+          if [ "$need_mb" -le 0 ]; then
+            echo "Runner already has ${existing_mb} MiB swap; no extra swap needed."
+            exit 0
+          fi
+
+          swap_dir="/"
+          if [ -d /mnt ]; then
+            mnt_avail_mb=$(df -BM --output=avail /mnt | tail -n1 | tr -dc '0-9')
+            if [ "${mnt_avail_mb:-0}" -gt $((need_mb + 2048)) ]; then
+              swap_dir="/mnt"
+            fi
+          fi
+          avail_mb=$(df -BM --output=avail "$swap_dir" | tail -n1 | tr -dc '0-9')
+          max_mb=$((avail_mb - 4096))
+          if [ "$max_mb" -le 512 ]; then
+            echo "Low disk space on ${swap_dir} (${avail_mb} MiB free); skipping extra swap."
+            exit 0
+          fi
+          if [ "$need_mb" -gt "$max_mb" ]; then
+            need_mb="$max_mb"
+          fi
+
+          swap_path="${swap_dir%/}/valhalla.swap"
+          echo "Creating ${need_mb} MiB swap file at ${swap_path}..."
+          sudo swapoff "$swap_path" 2>/dev/null || true
+          sudo rm -f "$swap_path"
+          sudo fallocate -l "${need_mb}M" "$swap_path" || sudo dd if=/dev/zero of="$swap_path" bs=1M count="$need_mb" status=none
+          sudo chmod 600 "$swap_path"
+          sudo mkswap "$swap_path"
+          sudo swapon "$swap_path"
+          swapon --show
           free -h
 
       - name: Install zstd

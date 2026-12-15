@@ -62,7 +62,7 @@ REGIONS_FILE = (
 
 # GitHub Releases reject individual assets above 2 GiB; stay comfortably under.
 CHUNK_LIMIT = 1800 * 1024 * 1024
-MIN_TAR_BYTES = 1048576  # 1 MiB: anything smaller is an empty/failed build
+MIN_TAR_BYTES = 65536  # 64 KiB: small microstates like Monaco fit under 1 MiB
 CATALOG_TAG = "catalog"
 CATALOG_FILE = "regions.json"
 META_SCHEMA_VERSION = 1

@@ -68,6 +68,10 @@ class PreFlightError(RuntimeError):
     """The requested operation cannot start on this host as configured."""
 
 
+class _CatalogMismatchError(PreFlightError):
+    """The downloaded part disagrees with the catalogued size or hash."""
+
+
 def _now_ts() -> int:
     return int(time.time())
 
@@ -592,22 +596,46 @@ class MapManager:
             progress_pct=0.0,
             bytes_total=total,
         )
-        downloaded = 0
-        with archive.open("wb") as combined:
-            for index, part in enumerate(parts):
-                part_path = tmp / f"part{index:02d}"
-                await self._download_part(
-                    str(part["url"]), part_path, part, index, len(parts), downloaded, total
-                )
-                with part_path.open("rb") as handle:
-                    shutil.copyfileobj(handle, combined, length=1024 * 1024)
-                downloaded += part_path.stat().st_size
-                part_path.unlink(missing_ok=True)
-                self._set_progress(downloaded, total)
-        if total and downloaded != total:
-            raise PreFlightError(
-                f"archive size mismatch: expected {total} bytes, got {downloaded}"
-            )
+        for catalog_attempt in range(2):
+            downloaded = 0
+            try:
+                with archive.open("wb") as combined:
+                    for index, part in enumerate(parts):
+                        part_path = tmp / f"part{index:02d}"
+                        await self._download_part(
+                            str(part["url"]),
+                            part_path,
+                            part,
+                            index,
+                            len(parts),
+                            downloaded,
+                            total,
+                        )
+                        with part_path.open("rb") as handle:
+                            shutil.copyfileobj(handle, combined, length=1024 * 1024)
+                        downloaded += part_path.stat().st_size
+                        part_path.unlink(missing_ok=True)
+                        self._set_progress(downloaded, total)
+                if total and downloaded != total:
+                    raise PreFlightError(
+                        f"archive size mismatch: expected {total} bytes, got {downloaded}"
+                    )
+                break
+            except _CatalogMismatchError as exc:
+                if catalog_attempt == 0:
+                    refreshed = await self._hosted_entry(region["id"], refresh=True)
+                    if refreshed is not None and self._entry_parts(refreshed) != parts:
+                        entry = refreshed
+                        parts = self._entry_parts(entry)
+                        total = self._entry_bytes(entry, parts) or 0
+                        self._update(
+                            bytes_total=total,
+                            bytes_done=0,
+                            progress_pct=0.0,
+                        )
+                        archive.unlink(missing_ok=True)
+                        continue
+                raise PreFlightError(str(exc)) from exc
         self._update(
             stage="extracting",
             message="Extracting routing tiles",
@@ -642,10 +670,27 @@ class MapManager:
             digest = hashlib.sha256()
             try:
                 async with self._client(timeout=180.0) as client:
-                    async with client.stream("GET", url) as response:
+                    async with client.stream(
+                        "GET", url, headers={"Accept-Encoding": "identity"}
+                    ) as response:
                         if response.status_code != 200:
                             raise PreFlightError(
                                 f"download failed with HTTP {response.status_code}"
+                            )
+                        raw_cl = response.headers.get("content-length")
+                        content_length: int | None = None
+                        if raw_cl is not None:
+                            stripped = raw_cl.strip()
+                            if stripped.isdigit():
+                                content_length = int(stripped)
+                        if (
+                            expected is not None
+                            and content_length is not None
+                            and content_length != expected
+                        ):
+                            raise _CatalogMismatchError(
+                                f"part {index + 1}/{count} size mismatch: "
+                                f"expected {expected}, got {content_length}"
                             )
                         with dest.open("wb") as handle:
                             async for chunk in response.aiter_bytes(1024 * 256):
@@ -656,15 +701,22 @@ class MapManager:
                                 written += len(chunk)
                                 self._set_progress(already + written, total)
                 if expected is not None and written != expected:
-                    raise PreFlightError(
+                    msg = (
                         f"part {index + 1}/{count} size mismatch: "
                         f"expected {expected}, got {written}"
                     )
+                    if content_length is not None and written == content_length:
+                        raise _CatalogMismatchError(msg)
+                    raise PreFlightError(msg)
                 if sha and digest.hexdigest() != sha:
-                    raise PreFlightError(
-                        f"part {index + 1}/{count} failed its SHA-256 check"
-                    )
+                    msg = f"part {index + 1}/{count} failed its SHA-256 check"
+                    if content_length is None or written == content_length:
+                        raise _CatalogMismatchError(msg)
+                    raise PreFlightError(msg)
                 return
+            except _CatalogMismatchError:
+                dest.unlink(missing_ok=True)
+                raise
             except (PreFlightError, httpx.HTTPError, OSError) as exc:
                 last_error = exc
                 dest.unlink(missing_ok=True)

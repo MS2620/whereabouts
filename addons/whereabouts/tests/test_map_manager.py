@@ -130,6 +130,105 @@ async def test_hosted_install_downloads_verifies_and_installs(runtime, monkeypat
     assert runtime.user_settings.valhalla_mode == "local"
 
 
+async def test_hosted_install_fails_fast_on_content_length_mismatch(runtime, monkeypatch):
+    tar = _prepare(runtime, monkeypatch)
+    expected = len(tar) + 512
+    stale = _catalog(tar)
+    stale["regions"][REGION]["compressed_bytes"] = expected
+    stale["regions"][REGION]["parts"][0]["bytes"] = expected
+    state = {"catalog_calls": 0, "part_calls": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/catalog.json":
+            state["catalog_calls"] += 1
+            return httpx.Response(200, json=stale)
+        if request.url.path == "/part00":
+            state["part_calls"] += 1
+            assert request.headers.get("accept-encoding") == "identity"
+            return httpx.Response(200, content=tar)
+        return httpx.Response(404)
+
+    runtime.maps.http_transport = httpx.MockTransport(handler)
+    await runtime.maps.install_region(REGION, source="hosted")
+    await runtime.maps.wait_for_job()
+    job = runtime.maps.job_dict()
+    assert job is not None and job["status"] == "failed", job
+    assert "size mismatch" in (job["error"] or "")
+    assert state["part_calls"] == 1
+    assert state["catalog_calls"] == 2
+
+
+async def test_hosted_install_refreshes_stale_catalog_and_retries(runtime, monkeypatch):
+    tar = _prepare(runtime, monkeypatch)
+    stale = _catalog(tar)
+    stale["regions"][REGION]["compressed_bytes"] = len(tar) + 256
+    stale["regions"][REGION]["parts"] = [
+        {
+            "url": "https://host.test/part00",
+            "bytes": len(tar) + 256,
+            "sha256": _sha(b"stale"),
+        }
+    ]
+    fresh = _catalog(tar)
+    fresh["regions"][REGION]["parts"] = [
+        {
+            "url": "https://host.test/part01",
+            "bytes": len(tar),
+            "sha256": _sha(tar),
+        }
+    ]
+    state = {"catalog_calls": 0, "part_calls": 0, "paths": []}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/catalog.json":
+            state["catalog_calls"] += 1
+            payload = stale if state["catalog_calls"] == 1 else fresh
+            return httpx.Response(200, json=payload)
+        if request.url.path in ("/part00", "/part01"):
+            state["part_calls"] += 1
+            state["paths"].append(request.url.path)
+            return httpx.Response(200, content=tar)
+        return httpx.Response(404)
+
+    runtime.maps.http_transport = httpx.MockTransport(handler)
+    await runtime.maps.install_region(REGION, source="hosted")
+    await runtime.maps.wait_for_job()
+    job = runtime.maps.job_dict()
+    assert job is not None and job["status"] == "completed", job
+    installed = Path(runtime.settings.maps_dir) / "valhalla_tiles.tar"
+    assert installed.read_bytes() == tar
+    assert state["catalog_calls"] == 2
+    assert state["paths"] == ["/part00", "/part01"]
+
+
+async def test_hosted_part_retries_when_stream_is_truncated(runtime, monkeypatch):
+    tar = _prepare(runtime, monkeypatch)
+    state = {"part_calls": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/catalog.json":
+            return httpx.Response(200, json=_catalog(tar))
+        if request.url.path == "/part00":
+            state["part_calls"] += 1
+            if state["part_calls"] == 1:
+                return httpx.Response(
+                    200,
+                    headers={"Content-Length": str(len(tar))},
+                    content=tar[: len(tar) // 2],
+                )
+            return httpx.Response(200, content=tar)
+        return httpx.Response(404)
+
+    runtime.maps.http_transport = httpx.MockTransport(handler)
+    await runtime.maps.install_region(REGION, source="hosted")
+    await runtime.maps.wait_for_job()
+    job = runtime.maps.job_dict()
+    assert job is not None and job["status"] == "completed", job
+    installed = Path(runtime.settings.maps_dir) / "valhalla_tiles.tar"
+    assert installed.read_bytes() == tar
+    assert state["part_calls"] == 2
+
+
 async def test_install_rejects_unknown_region_and_concurrent_job(runtime, monkeypatch):
     _prepare(runtime, monkeypatch)
     with pytest.raises(mmap.PreFlightError):

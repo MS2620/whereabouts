@@ -213,7 +213,7 @@ jobs:
 
   publish-catalog:
     needs: [plan, build]
-    if: always() && (needs.build.result == 'success' || needs.build.result == 'failure')
+    if: always() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'failure' || needs.build.result == 'cancelled')
     runs-on: ubuntu-latest
     concurrency:
       group: whereabouts-catalog-lock

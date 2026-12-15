@@ -46,7 +46,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import NoReturn
 
@@ -118,6 +118,10 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace(
         "+00:00", "Z"
     )
+
+
+def build_stamp() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
 def download(url: str, dest: Path) -> None:
@@ -353,7 +357,7 @@ def part_entry(url: str, path: Path) -> dict:
 def publish_to_object_store(repo: str, meta: dict, zst_path: Path) -> list[dict]:
     bucket = os.environ["R2_BUCKET"]
     endpoint = os.environ["S3_ENDPOINT"]
-    key = f"{slugify(meta['id'])}.tar.zst"
+    key = f"{slugify(meta['id'])}-{build_stamp()}.tar.zst"
     run(["aws", "s3", "cp", str(zst_path), f"s3://{bucket}/{key}",
          "--endpoint-url", endpoint])
     base = os.environ.get("PUBLIC_CDN_BASE") or f"{endpoint.rstrip('/')}/{bucket}"
@@ -373,6 +377,11 @@ def gh_release_ensure(repo: str, tag: str, title: str) -> None:
 def publish_to_github_release(repo: str, meta: dict, zst_path: Path) -> list[dict]:
     slug = slugify(meta["id"])
     tag = f"tiles-{slug}"
+    stamp = build_stamp()
+    versioned = zst_path.with_name(f"{slug}-{stamp}.tar.zst")
+    if versioned != zst_path:
+        zst_path.replace(versioned)
+    zst_path = versioned
     total = file_size(zst_path)
     if total > CHUNK_LIMIT:
         log(f"archive is {total} bytes; splitting into <= {CHUNK_LIMIT} byte parts")
@@ -440,6 +449,43 @@ def load_catalog(repo: str, dest_dir: Path) -> dict:
     return data
 
 
+def _part_filename(url: str) -> str:
+    return url.rsplit("/", 1)[-1]
+
+
+def _is_recent_asset(asset: dict, min_age_seconds: int = 6 * 3600) -> bool:
+    raw = asset.get("updated_at") or asset.get("created_at")
+    if not isinstance(raw, str) or not raw.strip():
+        return False
+    try:
+        ts = datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return (datetime.now(timezone.utc) - ts) < timedelta(seconds=min_age_seconds)
+
+
+def prune_stale_release_assets(repo: str, tag: str, keep_names: set[str]) -> None:
+    """Delete assets from ``tag`` whose names are not in ``keep_names``."""
+    result = subprocess.run(
+        ["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
+        check=True, capture_output=True, text=True,
+    )
+    release = json.loads(result.stdout or "{}")
+    for asset in release.get("assets", []):
+        name = asset.get("name")
+        asset_id = asset.get("id")
+        if not name or asset_id is None or name in keep_names:
+            continue
+        if _is_recent_asset(asset):
+            log(f"keeping recent asset {tag}/{name} (id {asset_id}) to avoid pruning concurrent builds")
+            continue
+        log(f"pruning stale asset {tag}/{name} (id {asset_id})")
+        run(["gh", "api", "-X", "DELETE",
+             f"repos/{repo}/releases/assets/{asset_id}"])
+
+
 def merge_catalog(meta_dir: Path, repo: str, *, allow_empty: bool = False) -> None:
     import tempfile
 
@@ -452,6 +498,7 @@ def merge_catalog(meta_dir: Path, repo: str, *, allow_empty: bool = False) -> No
                 log(f"no metadata fragments found in {meta_dir}; leaving catalog untouched")
                 return
             fail(f"no metadata fragments found in {meta_dir}")
+        updated: dict[str, tuple[set[str], set[str]]] = {}
         for fragment in fragments:
             try:
                 entry = json.loads(fragment.read_text(encoding="utf-8"))
@@ -460,6 +507,17 @@ def merge_catalog(meta_dir: Path, repo: str, *, allow_empty: bool = False) -> No
             region_id = entry.get("id")
             if not region_id:
                 fail(f"metadata fragment {fragment} has no 'id'")
+            prev_names = {
+                _part_filename(part["url"])
+                for part in regions.get(region_id, {}).get("parts", [])
+                if isinstance(part, dict) and part.get("url")
+            }
+            new_names = {
+                _part_filename(part["url"])
+                for part in entry.get("parts", [])
+                if isinstance(part, dict) and part.get("url")
+            }
+            updated[region_id] = (new_names, prev_names)
             regions[region_id] = entry
             log(f"merged {region_id}")
         catalog["updated_at"] = utc_now_iso()
@@ -470,6 +528,12 @@ def merge_catalog(meta_dir: Path, repo: str, *, allow_empty: bool = False) -> No
         run(["gh", "release", "upload", CATALOG_TAG, "--repo", repo, "--clobber",
              str(out)])
         log(f"catalog updated: {len(regions)} region(s)")
+        for region_id, (new_names, prev_names) in updated.items():
+            tag = f"tiles-{slugify(region_id)}"
+            try:
+                prune_stale_release_assets(repo, tag, new_names | prev_names)
+            except Exception as exc:  # noqa: BLE001 - best effort cleanup
+                log(f"WARNING: could not prune stale assets for {tag}: {exc}")
 
 
 def list_json(mode: str, repo: str) -> None:

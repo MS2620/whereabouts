@@ -514,9 +514,6 @@ export function buildMapsDialogView(
     extract.addEventListener("click", () => void extractOfflineMap());
     extractRow.append(extract);
     basemapHost.append(extractRow);
-    if (catalogError) {
-      basemapHost.append(el("p", { class: "maps-hint maps-warn-text", text: catalogError }));
-    }
   }
 
   async function changeMapMode(mode: MapMode): Promise<void> {
@@ -1004,6 +1001,13 @@ export function buildMapsDialogView(
       button.addEventListener("click", () => void startInstall(region, "cloud_build", true));
       consent.append(consentTitle, body, button);
       card.append(consent);
+    } else if (!region.can_build_locally) {
+      card.append(
+        el("p", {
+          class: "maps-hint maps-warn-text",
+          text: "This region is not pre-built yet and cloud builds are not configured on this server. Upload a pre-built tiles archive manually below.",
+        }),
+      );
     } else {
       card.append(
         el("p", {
@@ -1335,13 +1339,16 @@ export function buildMapsDialogView(
     const titleWrap = el("div", { class: "maps-job-title-wrap" });
     const title = el("div", { class: "maps-job-title" });
     title.append(icon("download", 16), el("strong", { text: stageLabel(current.stage) }));
-    titleWrap.append(
-      title,
-      el("div", {
-        class: "maps-hint",
-        text: current.message || (current.status === "running" ? "Working…" : stageLabel(current.status)),
-      }),
-    );
+    titleWrap.append(title);
+    const subText =
+      current.status === "failed"
+        ? current.error && current.message && current.message !== current.error
+          ? current.message
+          : ""
+        : current.message || (current.status === "running" ? "Working…" : stageLabel(current.status));
+    if (subText) {
+      titleWrap.append(el("div", { class: "maps-hint", text: subText }));
+    }
     head.append(titleWrap);
 
     if (current.status === "running") {

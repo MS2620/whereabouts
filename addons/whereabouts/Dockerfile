@@ -84,10 +84,11 @@ LABEL \
   io.hass.name="Whereabouts" \
   io.hass.description="Self-hosted Life360 alternative with road-accurate Valhalla map matching" \
   io.hass.type="addon" \
-  io.hass.version="2.0.0"
+  io.hass.version="2.0.1"
 
 # Ingress UI (8099) stays internal to the Supervisor network; only the ingest listener
 # (8125) is a declared host port in config.yaml.
 EXPOSE 8099 8125
 
-CMD ["/run.sh"]
+ENTRYPOINT ["/run.sh"]
+CMD []

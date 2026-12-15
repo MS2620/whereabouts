@@ -12,6 +12,7 @@ only shape the UI sees; it redacts the key and exposes a boolean instead.
 from __future__ import annotations
 
 import json
+import math
 import os
 import tempfile
 from dataclasses import asdict, dataclass, fields
@@ -21,6 +22,16 @@ from typing import Any
 MAP_MODES = ("online", "offline")
 VALHALLA_MODES = ("local", "remote", "off")
 API_KEY_MODES = ("query_api_key", "bearer", "x_api_key")
+UNITS_VALUES = ("imperial", "metric")
+
+APP_SETTING_RANGES: dict[str, tuple[type[int] | type[float], float, float]] = {
+    "speed_tolerance_pct": (float, 0.0, 25.0),
+    "speed_tolerance_mph": (float, 0.0, 10.0),
+    "trip_dwell_seconds": (int, 60, 600),
+    "zone_dwell_seconds": (int, 30, 300),
+    "harsh_brake_mps2": (float, -8.0, -1.5),
+    "rapid_accel_mps2": (float, 1.5, 8.0),
+}
 
 _SECRET_FIELD = "remote_valhalla_api_key"
 
@@ -41,6 +52,13 @@ class UserSettings:
     installed_pmtiles_region: str | None = None
     pmtiles_version: int = 1
     setup_dismissed: bool = False
+    units: str | None = None  # "imperial" | "metric" | None (follow add-on option)
+    speed_tolerance_pct: float | None = None
+    speed_tolerance_mph: float | None = None
+    trip_dwell_seconds: int | None = None
+    zone_dwell_seconds: int | None = None
+    harsh_brake_mps2: float | None = None
+    rapid_accel_mps2: float | None = None
 
     @classmethod
     def from_dict(cls, data: Any) -> "UserSettings":
@@ -88,6 +106,24 @@ def _coerce_field(name: str, value: Any, default: Any) -> Any:
         if value is None:
             return None
         return value if isinstance(value, str) else default
+    if name == "units":
+        return value if value in (None, *UNITS_VALUES) else default
+    if name in APP_SETTING_RANGES:
+        if value is None:
+            return None
+        if isinstance(value, bool):
+            return default
+        typ, lo, hi = APP_SETTING_RANGES[name]
+        if typ is int:
+            if not isinstance(value, int) or not (lo <= value <= hi):
+                return default
+            return int(value)
+        if not isinstance(value, (int, float)):
+            return default
+        num = float(value)
+        if not math.isfinite(num) or not (lo <= num <= hi):
+            return default
+        return num
     # Remaining fields are plain strings.
     if isinstance(value, str):
         return value

@@ -206,8 +206,8 @@ async def ingest_points(
                 batch = step(
                     ds,
                     point,
-                    trip_dwell_seconds=rt.options.trip_dwell_seconds,
-                    zone_dwell_seconds=rt.options.zone_dwell_seconds,
+                    trip_dwell_seconds=rt.effective_trip_dwell_seconds(),
+                    zone_dwell_seconds=rt.effective_zone_dwell_seconds(),
                     active_trip_id=ds.active_trip_id,
                     zones=rt.zones,
                 )

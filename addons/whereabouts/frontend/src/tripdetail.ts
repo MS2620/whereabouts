@@ -52,6 +52,10 @@ export class TripInspector {
     else this.chart?.setTheme(theme);
   }
 
+  refreshUnits(): void {
+    if (this.overlay && this.detail) this.renderOverlay();
+  }
+
   get isOpen(): boolean {
     return this.overlay !== null;
   }

@@ -53,34 +53,38 @@ Whereabouts 2.0 ships as a **single Home Assistant add-on** with pre-built multi
    https://github.com/MS2620/whereabouts
    ```
 3. Reload the store, select **Whereabouts**, and click **Install**.
-4. Review your **Configuration** tab (for example `units`: `imperial` or `metric`), click **Start**, and check **Open Web UI**.
+4. Click **Start** and **Open Web UI** (or tweak `units`, `server_threads`, or `max_cache_size_mb` in **Configuration** first). All day-to-day preferences and map downloads live inside the Web UI under **Settings** and **Maps & Routing** with no restart required.
 
 ### Option B — Local Add-on (`local_apps`)
 
 For testing uncommitted modifications directly on HAOS, copy only [`addons/whereabouts/`](addons/whereabouts) into the Supervisor's `local_apps/whereabouts/` directory (`apps/local/whereabouts/` on newer Samba shares), excluding `frontend/node_modules`, `frontend/dist`, `__pycache__`, `.pytest_cache`, and any `.db` files (the Supervisor will build [`addons/whereabouts/Dockerfile`](addons/whereabouts/Dockerfile) locally on the host).
 
-### Add-on Configuration Options
+### In-App Settings & Add-on Configuration
 
-All options below match [`addons/whereabouts/config.yaml`](addons/whereabouts/config.yaml) (`v2.0.0`):
+Day-to-day preferences are configured directly inside the Whereabouts Web UI without restarting the add-on:
+- **Settings (gear icon):** Switch display units (`imperial` mph/mi vs. `metric` km/h/km) live across the map, cards, and charts, and tune trip dwell delays and speeding/braking/acceleration thresholds.
+- **Maps & Routing (globe icon):** Switch between online OpenFreeMap and offline regional PMTiles, download regional Valhalla tiles from the 191-region catalog, or configure a remote Valhalla server.
+
+Home Assistant's add-on **Configuration** tab (`addons/whereabouts/config.yaml`) shows only the three core defaults by default (`units`, `server_threads`, `max_cache_size_mb`). Every schema field is optional (`?`), with advanced overrides and default values available under **Show unused optional configuration options** (documented with English descriptions via [`addons/whereabouts/translations/en.yaml`](addons/whereabouts/translations/en.yaml)):
 
 | Option | Default | Allowed | Effect |
 |---|---|---|---|
-| `valhalla_mode` | `auto` | `auto`, `local`, `remote`, `off` | Routing/matching engine. `auto` uses built-in local Valhalla if tiles exist, otherwise falls back to GPS-only; `local` forces embedded Valhalla; `remote` uses UI-saved external URL/key; `off` disables matching (GPS-only). |
-| `map_mode` | `auto` | `auto`, `online`, `offline` | Visual basemap source. `auto` prefers installed offline PMTiles and otherwise uses instant online OpenFreeMap; `online` always uses OpenFreeMap (or custom UI style URL); `offline` uses installed regional PMTiles only. |
-| `valhalla_url` | `""` | string | Optional Valhalla endpoint override. Leave blank to use embedded Valhalla or the remote URL configured in the UI. |
-| `pmtiles_path` | `/share/whereabouts/gb.pmtiles` | string | Fallback/legacy offline PMTiles path (also checks `/share/roadtrack/gb.pmtiles`). Region maps downloaded via the UI live in `/data/maps/`. |
-| `tiles_tar` | `""` | string | Optional explicit Valhalla tile archive path. Blank auto-detects `/data/maps/valhalla_tiles.tar`, this option, then legacy `/share/valhalla/valhalla_tiles.tar`. |
-| `server_threads` | `2` | `1–4` | Built-in Valhalla worker threads. |
-| `max_cache_size_mb` | `512` | `256–2048` | Shared Valhalla memory tile-cache budget in MB. |
-| `catalog_url` | `https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json` | string | Merged region catalog JSON URL (`regions.json`). Leave default for hosted community region builds. |
-| `worker_url` | `https://whereabouts-region-relay.mauro-sousa97.workers.dev/` | string | Cloudflare Worker relay URL for requesting cloud builds of regions not yet in the catalog. Clear to disable cloud build requests. |
-| `units` | `imperial` | `imperial`, `metric` | Display units (`mph`/`mi` vs `km/h`/`km`). Speed limits support exact km/h limits and worldwide 5 mph increments. |
-| `speed_tolerance_pct` | `10` | `0–25` | Speeding percentage buffer (`observed > limit × (1 + pct/100) + mph`). |
-| `speed_tolerance_mph` | `2` | `0–10` | Speeding flat mph buffer; excess must persist ≥5 s and ≥2 fixes. |
-| `trip_dwell_seconds` | `180` | `60–600` | Stationary seconds before finalising a trip outside an HA Zone. |
-| `zone_dwell_seconds` | `90` | `30–300` | Shorter stationary seconds allowed inside a known HA Zone. |
-| `harsh_brake_mps2` | `-3.5` | `-8.0 to -1.5` | Longitudinal deceleration threshold for harsh-braking events (~0.36 g). |
-| `rapid_accel_mps2` | `3.0` | `1.5–8.0` | Longitudinal acceleration threshold for rapid-acceleration events (~0.31 g). |
+| `units` | `imperial` | `imperial`, `metric` | Default display units (`mph`/`mi` vs `km/h`/`km`), overridable live in UI **Settings**. Speed limits support exact km/h limits and worldwide 5 mph increments. |
+| `server_threads` | `2` | `1–4` | Built-in Valhalla worker threads (host-level). |
+| `max_cache_size_mb` | `512` | `256–2048` | Shared Valhalla memory tile-cache budget in MB (host-level). |
+| `valhalla_mode` | `auto` *(optional)* | `auto`, `local`, `remote`, `off` | Routing/matching engine override. Leave unset (`auto`) to use UI **Maps & Routing** choices and local tiles automatically. |
+| `map_mode` | `auto` *(optional)* | `auto`, `online`, `offline` | Visual basemap mode override, normally managed live in **Maps & Routing**. |
+| `valhalla_url` | *(unset)* | string | Optional external Valhalla endpoint override. Leave unset to use built-in Valhalla or the URL configured in **Maps & Routing**. |
+| `pmtiles_path` | `/share/whereabouts/gb.pmtiles` *(optional)* | string | Fallback/legacy offline PMTiles path (also checks `/share/roadtrack/gb.pmtiles`). Region maps downloaded via the UI live in `/data/maps/`. |
+| `tiles_tar` | *(unset)* | string | Optional explicit Valhalla tile archive path. Leave unset to auto-detect `/data/maps/valhalla_tiles.tar`, then legacy `/share/valhalla/valhalla_tiles.tar`. |
+| `catalog_url` | `https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json` *(optional)* | string | Merged region catalog JSON URL (`regions.json`) for hosted community region builds. |
+| `worker_url` | `https://whereabouts-region-relay.mauro-sousa97.workers.dev/` *(optional)* | string | Cloudflare Worker relay URL for requesting cloud builds of regions not yet in the catalog. Clear to disable cloud build requests. |
+| `speed_tolerance_pct` | `10` *(optional)* | `0–25` | Default speeding percentage buffer (`observed > limit × (1 + pct/100) + mph`), overridable live in UI **Settings**. |
+| `speed_tolerance_mph` | `2` *(optional)* | `0–10` | Default speeding flat mph buffer, overridable live in UI **Settings**. |
+| `trip_dwell_seconds` | `180` *(optional)* | `60–600` | Default stationary seconds before finalising a trip outside an HA Zone, overridable live in UI **Settings**. |
+| `zone_dwell_seconds` | `90` *(optional)* | `30–300` | Default stationary seconds inside a known HA Zone, overridable live in UI **Settings**. |
+| `harsh_brake_mps2` | `-3.5` *(optional)* | `-8.0 to -1.5` | Default longitudinal deceleration threshold for harsh-braking events (~0.36 g), overridable live in UI **Settings**. |
+| `rapid_accel_mps2` | `3.0` *(optional)* | `1.5–8.0` | Default longitudinal acceleration threshold for rapid-acceleration events (~0.31 g), overridable live in UI **Settings**. |
 
 ---
 

@@ -3,10 +3,13 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 from dataclasses import fields
+from pathlib import Path
 
 import httpx
 import pytest
+import yaml
 
 from backend.config import Options, Settings, load_options
 from backend.user_settings import (
@@ -124,6 +127,13 @@ def test_user_settings_defaults_are_strict():
     assert s.remote_live_matching is False
     assert s.pmtiles_version == 1
     assert s.setup_dismissed is False
+    assert s.units is None
+    assert s.speed_tolerance_pct is None
+    assert s.speed_tolerance_mph is None
+    assert s.trip_dwell_seconds is None
+    assert s.zone_dwell_seconds is None
+    assert s.harsh_brake_mps2 is None
+    assert s.rapid_accel_mps2 is None
 
 
 def test_user_settings_round_trip(tmp_path):
@@ -141,6 +151,13 @@ def test_user_settings_round_trip(tmp_path):
         installed_pmtiles_region="europe/great-britain",
         pmtiles_version=3,
         setup_dismissed=True,
+        units="metric",
+        speed_tolerance_pct=15.0,
+        speed_tolerance_mph=3.0,
+        trip_dwell_seconds=240,
+        zone_dwell_seconds=60,
+        harsh_brake_mps2=-4.2,
+        rapid_accel_mps2=4.5,
     )
     save_user_settings(path, original)
     assert load_user_settings(path) == original
@@ -165,6 +182,13 @@ def test_user_settings_invalid_values_fall_back(tmp_path):
                 "pmtiles_version": -5,
                 "selected_region_id": 42,
                 "online_style_url": 99,
+                "units": "furlongs",
+                "speed_tolerance_pct": -1,
+                "speed_tolerance_mph": "bad",
+                "trip_dwell_seconds": True,
+                "zone_dwell_seconds": 5,
+                "harsh_brake_mps2": -0.5,
+                "rapid_accel_mps2": 99.0,
             }
         ),
         encoding="utf-8",
@@ -177,6 +201,19 @@ def test_user_settings_invalid_values_fall_back(tmp_path):
     assert s.pmtiles_version == 1
     assert s.selected_region_id is None
     assert s.online_style_url == ""
+    assert s.units is None
+    assert s.speed_tolerance_pct is None
+    assert s.speed_tolerance_mph is None
+    assert s.trip_dwell_seconds is None
+    assert s.zone_dwell_seconds is None
+    assert s.harsh_brake_mps2 is None
+    assert s.rapid_accel_mps2 is None
+
+    nan_settings = UserSettings.from_dict(
+        {"harsh_brake_mps2": math.nan, "trip_dwell_seconds": 9999}
+    )
+    assert nan_settings.harsh_brake_mps2 is None
+    assert nan_settings.trip_dwell_seconds is None
 
 
 def test_public_dict_redacts_api_key():
@@ -498,4 +535,36 @@ async def test_effective_pmtiles_path_falls_back_to_legacy_roadtrack_path(tmp_pa
         assert rt.effective_pmtiles_path() == new_pmtiles
     finally:
         await rt.close()
+
+
+# --------------------------------------------------- HA config & translations
+
+def test_addon_config_and_translations_match():
+    addon_dir = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((addon_dir / "config.yaml").read_text(encoding="utf-8"))
+    translations = yaml.safe_load(
+        (addon_dir / "translations" / "en.yaml").read_text(encoding="utf-8")
+    )
+
+    options = config["options"]
+    schema = config["schema"]
+    ports = config["ports"]
+
+    assert set(options) <= set(schema)
+    assert all(str(val).endswith("?") for val in schema.values())
+    assert "valhalla_url" not in options
+    assert "tiles_tar" not in options
+
+    cfg_tr = translations["configuration"]
+    for key in schema:
+        entry = cfg_tr[key]
+        assert isinstance(entry, dict)
+        assert isinstance(entry.get("name"), str) and entry["name"].strip()
+        assert isinstance(entry.get("description"), str) and entry["description"].strip()
+
+    net_tr = translations["network"]
+    for port in ports:
+        desc = net_tr[port]
+        assert isinstance(desc, str) and desc.strip()
+
 

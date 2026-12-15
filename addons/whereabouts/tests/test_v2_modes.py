@@ -218,3 +218,134 @@ async def test_start_valhalla_respects_options_off(runtime):
     await runtime.start_valhalla()
     assert runtime.valhalla.state == "disabled"
     assert runtime.valhalla.ready is False
+
+
+# -------------------------------------------------------------- in-app settings
+
+
+async def test_app_settings_get_put_and_runtime_propagation(client):
+    from backend.user_settings import load_user_settings
+
+    rt = client["rt"]
+    rt.user_settings.remote_valhalla_api_key = "top-secret-key"
+
+    initial = await client["ui"].get("/api/settings")
+    assert initial.status_code == 200
+    assert "top-secret-key" not in initial.text
+    body = initial.json()
+    assert set(body) == {"values", "overrides", "defaults"}
+    assert body["values"]["units"] == "imperial"
+    assert all(v is None for v in body["overrides"].values())
+
+    updated = await client["ui"].put(
+        "/api/settings",
+        json={
+            "units": "metric",
+            "speed_tolerance_pct": 14.5,
+            "speed_tolerance_mph": 3.5,
+            "trip_dwell_seconds": 120,
+            "zone_dwell_seconds": 45,
+            "harsh_brake_mps2": -4.2,
+            "rapid_accel_mps2": 4.8,
+        },
+    )
+    assert updated.status_code == 200
+    assert "top-secret-key" not in updated.text
+    up_body = updated.json()
+    assert up_body["values"] == {
+        "units": "metric",
+        "speed_tolerance_pct": 14.5,
+        "speed_tolerance_mph": 3.5,
+        "trip_dwell_seconds": 120,
+        "zone_dwell_seconds": 45,
+        "harsh_brake_mps2": -4.2,
+        "rapid_accel_mps2": 4.8,
+    }
+    assert up_body["overrides"] == up_body["values"]
+
+    reloaded = load_user_settings(rt.settings.user_settings_path)
+    assert reloaded.units == "metric"
+    assert reloaded.trip_dwell_seconds == 120
+    assert reloaded.zone_dwell_seconds == 45
+
+    snapshot = await rt.build_snapshot()
+    assert snapshot["units"] == "metric"
+    live_resp = await client["ui"].get("/api/live")
+    assert live_resp.status_code == 200
+    assert live_resp.json()["units"] == "metric"
+
+    opts = rt.options_for(1)
+    assert opts["units"] == "metric"
+    assert opts["speed_tolerance_pct"] == 14.5
+    assert opts["speed_tolerance_mph"] == 3.5
+    assert opts["harsh_brake_mps2"] == -4.2
+    assert opts["rapid_accel_mps2"] == 4.8
+    assert rt.effective_trip_dwell_seconds() == 120
+    assert rt.effective_zone_dwell_seconds() == 45
+
+
+async def test_app_settings_validation_and_resets(client):
+    rt = client["rt"]
+
+    assert (
+        await client["ui"].put("/api/settings", json={"units": "furlongs"})
+    ).status_code == 400
+    assert (
+        await client["ui"].put("/api/settings", json={"trip_dwell_seconds": 10})
+    ).status_code == 400
+    assert (
+        await client["ui"].put("/api/settings", json={"harsh_brake_mps2": -0.5})
+    ).status_code == 400
+    assert (
+        await client["ui"].put("/api/settings", json={"rapid_accel_mps2": 20.0})
+    ).status_code == 400
+
+    first = await client["ui"].put(
+        "/api/settings",
+        json={"units": "metric", "trip_dwell_seconds": 240, "zone_dwell_seconds": 60},
+    )
+    assert first.status_code == 200
+
+    cleared_one = await client["ui"].put(
+        "/api/settings", json={"trip_dwell_seconds": None}
+    )
+    assert cleared_one.status_code == 200
+    c_body = cleared_one.json()
+    assert c_body["overrides"]["trip_dwell_seconds"] is None
+    assert c_body["values"]["trip_dwell_seconds"] == rt.options.trip_dwell_seconds
+    assert c_body["overrides"]["zone_dwell_seconds"] == 60
+    assert c_body["values"]["units"] == "metric"
+
+    reset = await client["ui"].put("/api/settings", json={"reset_all": True})
+    assert reset.status_code == 200
+    r_body = reset.json()
+    assert all(v is None for v in r_body["overrides"].values())
+    assert r_body["values"]["units"] == rt.options.units
+    assert (await rt.build_snapshot())["units"] == rt.options.units
+
+
+async def test_pipeline_uses_user_settings_dwell_overrides(runtime):
+    device = await _device(runtime, "DwellOverride")
+    assert runtime.options.trip_dwell_seconds == 180
+    runtime.user_settings.trip_dwell_seconds = 60
+
+    drive = [
+        _point(START + index * 4, 57.648 + index * 0.0004, -3.322, speed=12.0)
+        for index in range(20)
+    ]
+    start_res = await ingest_points(runtime, device, drive)
+    assert start_res["trips_started"] == 1
+    end_lat = 57.648 + 19 * 0.0004
+
+    # Enter DWELL_PENDING then reach 65 s dwell (< default 180 s, >= override 60 s).
+    dwell_res = await ingest_points(
+        runtime,
+        device,
+        [
+            _point(START + 80, end_lat, -3.322, speed=0.0),
+            _point(START + 130, end_lat, -3.322, speed=0.0),
+            _point(START + 145, end_lat, -3.322, speed=0.0),
+        ],
+    )
+    assert dwell_res["trips_finished"] == 1
+

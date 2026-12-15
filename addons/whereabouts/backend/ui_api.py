@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import math
 import os
 import re
 from dataclasses import asdict
@@ -24,7 +25,12 @@ from .map_manager import (
 from .models import Trip
 from .runtime import Runtime
 from .security import generate_token, hash_token
-from .user_settings import UserSettings, save_user_settings
+from .user_settings import (
+    APP_SETTING_RANGES,
+    UNITS_VALUES,
+    UserSettings,
+    save_user_settings,
+)
 from .store import (
     create_device,
     delete_unused_device,
@@ -74,6 +80,17 @@ class MapConfigUpdate(BaseModel):
     remote_live_matching: bool | None = None
     setup_dismissed: bool | None = None
     selected_region_id: str | None = None
+
+
+class AppSettingsUpdate(BaseModel):
+    units: str | None = None
+    speed_tolerance_pct: float | None = None
+    speed_tolerance_mph: float | None = None
+    trip_dwell_seconds: int | None = None
+    zone_dwell_seconds: int | None = None
+    harsh_brake_mps2: float | None = None
+    rapid_accel_mps2: float | None = None
+    reset_all: bool = False
 
 
 class IngressSourceGuard:
@@ -287,6 +304,44 @@ def create_ui_app(rt: Runtime) -> FastAPI:
         for trip_id in trip_ids:
             await rt.trip_queue.put({"trip_id": trip_id, "rematch": True})
         return {"queued": len(trip_ids)}
+
+    # ---------------------------------------------------------------- settings
+    @app.get("/api/settings")
+    async def api_settings():
+        return rt.app_settings_payload()
+
+    @app.put("/api/settings")
+    async def api_settings_update(payload: AppSettingsUpdate):
+        current = asdict(rt.user_settings)
+        if payload.reset_all:
+            for key in rt.APP_SETTING_KEYS:
+                current[key] = None
+        else:
+            for key in payload.model_fields_set:
+                if key == "reset_all":
+                    continue
+                val = getattr(payload, key)
+                if val is None:
+                    current[key] = None
+                    continue
+                if key == "units":
+                    if val not in UNITS_VALUES:
+                        raise HTTPException(status_code=400, detail="invalid units")
+                    current["units"] = val
+                elif key in APP_SETTING_RANGES:
+                    if isinstance(val, bool):
+                        raise HTTPException(status_code=400, detail=f"invalid {key}")
+                    typ, lo, hi = APP_SETTING_RANGES[key]
+                    num = float(val)
+                    if not math.isfinite(num) or not (lo <= num <= hi):
+                        raise HTTPException(
+                            status_code=400, detail=f"{key} must be between {lo} and {hi}"
+                        )
+                    current[key] = int(num) if typ is int else round(num, 2)
+        rt.user_settings = UserSettings.from_dict(current)
+        rt.save_user_settings()
+        await rt.broadcast()
+        return rt.app_settings_payload()
 
     # ---------------------------------------------------------------- maps
     @app.get("/api/maps/config")

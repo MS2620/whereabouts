@@ -298,6 +298,33 @@ export interface MapsConfigUpdate {
   setup_dismissed?: boolean;
 }
 
+export interface AppSettingsValues {
+  units: "imperial" | "metric";
+  speed_tolerance_pct: number;
+  speed_tolerance_mph: number;
+  trip_dwell_seconds: number;
+  zone_dwell_seconds: number;
+  harsh_brake_mps2: number;
+  rapid_accel_mps2: number;
+}
+
+export interface AppSettingsResponse {
+  values: AppSettingsValues;
+  overrides: { [K in keyof AppSettingsValues]: AppSettingsValues[K] | null };
+  defaults: AppSettingsValues;
+}
+
+export interface AppSettingsUpdate {
+  units?: "imperial" | "metric" | null;
+  speed_tolerance_pct?: number | null;
+  speed_tolerance_mph?: number | null;
+  trip_dwell_seconds?: number | null;
+  zone_dwell_seconds?: number | null;
+  harsh_brake_mps2?: number | null;
+  rapid_accel_mps2?: number | null;
+  reset_all?: boolean;
+}
+
 export interface LiveSnapshot {
   devices: DeviceLive[];
   places: Place[];
@@ -468,6 +495,8 @@ export const api = {
     };
   },
   rematch: (tripId: number) => postJson<{ ok?: boolean }>(`api/trips/${tripId}/rematch`),
+  settings: () => getJson<AppSettingsResponse>("api/settings"),
+  updateSettings: (patch: AppSettingsUpdate) => putJson<AppSettingsResponse>("api/settings", patch),
   mapsConfig: () => getJson<MapConfigFull>("api/maps/config"),
   updateMapsConfig: (patch: MapsConfigUpdate) => putJson<MapConfigFull>("api/maps/config", patch),
   mapsRegions: async (): Promise<MapsRegionsResponse> => {

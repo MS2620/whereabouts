@@ -1,5 +1,5 @@
 name: "Whereabouts"
-version: "2.0.1"
+version: "2.0.2"
 slug: "whereabouts"
 image: "ghcr.io/ms2620/whereabouts-{arch}"
 description: "Self-hosted Life360 alternative with built-in multi-region Valhalla map matching and online/offline maps"
@@ -26,36 +26,23 @@ ports_description:
 backup_exclude:
   - "maps/*"
 options:
-  valhalla_mode: "auto"
-  map_mode: "auto"
-  valhalla_url: ""
-  pmtiles_path: "/share/whereabouts/gb.pmtiles"
-  tiles_tar: ""
+  units: "imperial"
   server_threads: 2
   max_cache_size_mb: 512
-  catalog_url: "https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json"
-  worker_url: "https://whereabouts-region-relay.mauro-sousa97.workers.dev/"
-  units: "imperial"
-  speed_tolerance_pct: 10
-  speed_tolerance_mph: 2
-  trip_dwell_seconds: 180
-  zone_dwell_seconds: 90
-  harsh_brake_mps2: -3.5
-  rapid_accel_mps2: 3.0
 schema:
-  valhalla_mode: list(auto|local|remote|off)
-  map_mode: list(auto|online|offline)
-  valhalla_url: str
-  pmtiles_path: str
-  tiles_tar: str
-  server_threads: int(1,4)
-  max_cache_size_mb: int(256,2048)
-  catalog_url: str
-  worker_url: str
-  units: list(imperial|metric)
-  speed_tolerance_pct: int(0,25)
-  speed_tolerance_mph: int(0,10)
-  trip_dwell_seconds: int(60,600)
-  zone_dwell_seconds: int(30,300)
-  harsh_brake_mps2: float(-8.0,-1.5)
-  rapid_accel_mps2: float(1.5,8.0)
+  units: list(imperial|metric)?
+  server_threads: int(1,4)?
+  max_cache_size_mb: int(256,2048)?
+  valhalla_mode: list(auto|local|remote|off)?
+  map_mode: list(auto|online|offline)?
+  valhalla_url: str?
+  pmtiles_path: str?
+  tiles_tar: str?
+  catalog_url: str?
+  worker_url: str?
+  speed_tolerance_pct: int(0,25)?
+  speed_tolerance_mph: int(0,10)?
+  trip_dwell_seconds: int(60,600)?
+  zone_dwell_seconds: int(30,300)?
+  harsh_brake_mps2: float(-8.0,-1.5)?
+  rapid_accel_mps2: float(1.5,8.0)?

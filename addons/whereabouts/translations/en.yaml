@@ -1,0 +1,51 @@
+configuration:
+  units:
+    name: "Display units"
+    description: "Default speed and distance units (imperial mph/mi or metric km/h/km). Can also be changed live inside the Whereabouts Web UI under Settings without restarting."
+  server_threads:
+    name: "Valhalla server threads"
+    description: "Number of worker threads used by the built-in Valhalla routing engine (1 to 4)."
+  max_cache_size_mb:
+    name: "Valhalla cache size (MB)"
+    description: "Shared memory tile cache budget for built-in Valhalla in megabytes (256 to 2048 MB)."
+  valhalla_mode:
+    name: "Routing & map matching mode"
+    description: "Choose auto, built-in local Valhalla, remote Valhalla server, or off (GPS-only). Can also be switched live inside Whereabouts under Maps & Routing."
+  map_mode:
+    name: "Map display mode"
+    description: "Choose auto, online OpenFreeMap vector tiles, or offline PMTiles archives. Can also be switched live inside Whereabouts under Maps & Routing."
+  valhalla_url:
+    name: "Custom Valhalla URL"
+    description: "Optional external Valhalla endpoint override when using a remote routing server. Leave unset to use built-in Valhalla or the URL configured in Maps & Routing."
+  pmtiles_path:
+    name: "Offline PMTiles path"
+    description: "Optional legacy or custom offline PMTiles archive path (defaults to /share/whereabouts/gb.pmtiles; downloaded regions in /data/maps/ take priority)."
+  tiles_tar:
+    name: "Custom Valhalla tiles archive"
+    description: "Optional explicit path to a valhalla_tiles.tar file. Leave unset to auto-detect regional tiles downloaded in /data/maps/ or /share/valhalla/valhalla_tiles.tar."
+  catalog_url:
+    name: "Region catalog URL"
+    description: "Optional URL for the pre-built region catalog JSON (regions.json) used by Maps & Routing."
+  worker_url:
+    name: "Cloud build worker URL"
+    description: "Optional relay URL for requesting cloud builds of regions not yet hosted in the catalog. Clear or leave disabled to forbid cloud requests."
+  speed_tolerance_pct:
+    name: "Speeding tolerance (%)"
+    description: "Default percentage allowance above the posted limit before logging a speeding event (0 to 25%). Editable live inside the Web UI under Settings without restarting."
+  speed_tolerance_mph:
+    name: "Speeding flat buffer (mph)"
+    description: "Default extra mph buffer added on top of the percentage tolerance before logging a speeding event (0 to 10 mph). Editable live under Settings."
+  trip_dwell_seconds:
+    name: "Trip end delay (seconds)"
+    description: "Default stationary seconds outside a Home Assistant zone before finalising a trip (60 to 600 s). Editable live under Settings."
+  zone_dwell_seconds:
+    name: "Zone arrival delay (seconds)"
+    description: "Default stationary seconds inside a known Home Assistant zone before finalising a trip (30 to 300 s). Editable live under Settings."
+  harsh_brake_mps2:
+    name: "Harsh braking threshold (m/s²)"
+    description: "Default longitudinal deceleration threshold for harsh-braking events (-8.0 to -1.5 m/s²). Editable live under Settings."
+  rapid_accel_mps2:
+    name: "Rapid acceleration threshold (m/s²)"
+    description: "Default longitudinal acceleration threshold for rapid-acceleration events (1.5 to 8.0 m/s²). Editable live under Settings."
+network:
+  8125/tcp: "Token-authenticated mobile telemetry ingestion endpoint (never expose UI port 8099)"

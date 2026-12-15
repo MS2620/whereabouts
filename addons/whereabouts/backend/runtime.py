@@ -153,6 +153,48 @@ class Runtime:
         "turn_penalty_factor": 200,
     }
 
+    APP_SETTING_KEYS: tuple[str, ...] = (
+        "units",
+        "speed_tolerance_pct",
+        "speed_tolerance_mph",
+        "trip_dwell_seconds",
+        "zone_dwell_seconds",
+        "harsh_brake_mps2",
+        "rapid_accel_mps2",
+    )
+
+    def effective_options(self) -> dict[str, Any]:
+        """Add-on options overlaid with any live in-app user overrides."""
+        opts = self.options.as_dict()
+        user = self.user_settings
+        for key in self.APP_SETTING_KEYS:
+            override = getattr(user, key, None)
+            if override is not None:
+                opts[key] = override
+        return opts
+
+    def effective_units(self) -> str:
+        return str(self.user_settings.units or self.options.units)
+
+    def effective_trip_dwell_seconds(self) -> int:
+        override = self.user_settings.trip_dwell_seconds
+        return int(override) if override is not None else int(self.options.trip_dwell_seconds)
+
+    def effective_zone_dwell_seconds(self) -> int:
+        override = self.user_settings.zone_dwell_seconds
+        return int(override) if override is not None else int(self.options.zone_dwell_seconds)
+
+    def app_settings_payload(self) -> dict[str, Any]:
+        """Current effective values, in-app overrides, and HA option defaults."""
+        defaults_all = self.options.as_dict()
+        effective = self.effective_options()
+        user = self.user_settings
+        return {
+            "values": {k: effective[k] for k in self.APP_SETTING_KEYS},
+            "overrides": {k: getattr(user, k, None) for k in self.APP_SETTING_KEYS},
+            "defaults": {k: defaults_all[k] for k in self.APP_SETTING_KEYS},
+        }
+
     @staticmethod
     def _injected_transport(options: Any) -> bool:
         if not isinstance(options, dict):
@@ -207,7 +249,7 @@ class Runtime:
 
     def options_for(self, device_id: int | None = None) -> dict[str, Any]:
         opts = dict(self.MATCH_DEFAULTS)
-        opts.update(self.options.as_dict())
+        opts.update(self.effective_options())
         opts["device_id"] = device_id
         user = self.user_settings
         if self.effective_valhalla_mode() == "remote":
@@ -368,7 +410,7 @@ class Runtime:
             return {
                 "devices": await live_devices(session, devices),
                 "places": [place_dict(p) for p in places],
-                "units": self.options.units,
+                "units": self.effective_units(),
                 "map_config": await self.map_config_summary(),
             }
 

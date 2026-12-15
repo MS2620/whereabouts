@@ -19,7 +19,7 @@ import { TripInspector } from "./tripdetail";
 import { renderOnboarding, renderBoot, renderBootError } from "./onboarding";
 import { applyTheme, currentTheme, readThemePreference, saveTheme, watchSystemTheme, type Theme } from "./theme";
 import { el, icon, clear } from "./store";
-import { distanceUnitLabel, formatDistanceNumber, setUnits } from "./units";
+import { distanceUnitLabel, formatDistanceNumber, getUnits, setUnits } from "./units";
 import { formatTime } from "./format";
 import { deviceLocation, stationaryLabel } from "./location";
 import { travelMode } from "./travel";
@@ -27,6 +27,7 @@ import { trapFocus } from "./focus";
 import { renderTokenView, type TokenViewHandle } from "./token";
 import { trackFrameInsets } from "./frame";
 import { buildMapsDialogView, type MapsDialogView } from "./maps_dialog";
+import { buildSettingsDialogView, type SettingsDialogView } from "./settings_dialog";
 
 type Tab = "live" | "history" | "trip";
 
@@ -68,6 +69,7 @@ let onboardingVisible = false;
 let initialView: "pending" | "zones" | "settled" = "pending";
 let refreshTimer: number | null = null;
 let mapsDialogView: MapsDialogView | null = null;
+let settingsDialogView: SettingsDialogView | null = null;
 
 /* ------------------------------- shell ------------------------------ */
 
@@ -152,10 +154,19 @@ function buildShell(): Shell {
     "aria-label": "Maps & Routing",
     title: "Maps & Routing",
   });
-  mapsButton.append(icon("sliders", 20));
+  mapsButton.append(icon("globe", 20));
   mapsButton.addEventListener("click", () => openMapsDialog());
 
-  topbar.append(brand, jobPill, spacer, locateButton, mapsButton, themeButton);
+  const settingsButton = el("button", {
+    class: "icon-btn",
+    type: "button",
+    "aria-label": "Settings",
+    title: "Settings",
+  });
+  settingsButton.append(icon("settings", 20));
+  settingsButton.addEventListener("click", () => openSettingsDialog());
+
+  topbar.append(brand, jobPill, spacer, locateButton, mapsButton, settingsButton, themeButton);
 
   const sheet = el("div", { class: "sheet" });
   sheet.setAttribute("aria-label", "Whereabouts panel");
@@ -496,8 +507,10 @@ function assignColors(devices: DeviceLive[]): void {
 
 function applySnapshot(next: LiveSnapshot): void {
   const firstLoad = snapshot === null;
+  const prevUnits = getUnits();
   snapshot = next;
   setUnits(next.units);
+  const unitsChanged = prevUnits !== getUnits();
   if (shell) {
     shell.statusPill.title = `Updated ${new Date().toLocaleTimeString("en-GB", {
       timeZone: "Europe/London",
@@ -533,6 +546,10 @@ function applySnapshot(next: LiveSnapshot): void {
   pruneColors(next.devices);
   livePanel.update(next.devices, next.places, deviceColors);
   history?.setDevices(next.devices, deviceColors);
+  if (unitsChanged) {
+    inspector?.refreshUnits();
+    if (activeTab === "trip") renderTab();
+  }
   // Devices can be added/renamed while History is open; keep its chips in sync
   // and refetch when the selected phone list changes.
   if (firstLoad) {
@@ -744,6 +761,31 @@ function openMapsDialog(): void {
   mapsDialogView = view;
   overlay.open();
   if (snapshot?.map_config) view.updateFromSnapshot(snapshot.map_config);
+  window.requestAnimationFrame(() => view.focus());
+}
+
+/* ------------------------------ settings ---------------------------- */
+
+function openSettingsDialog(): void {
+  if (settingsDialogView) return;
+  const overlay = createDialog(
+    "Settings",
+    "Units, trip detection and driving analytics — applied live without restarting.",
+    () => {
+      settingsDialogView?.dispose();
+      settingsDialogView = null;
+    },
+  );
+  const view = buildSettingsDialogView(overlay.body, {
+    onSettingsUpdated: (res) => {
+      setUnits(res.values.units);
+      void feed?.refreshNow();
+    },
+    onOpenMaps: () => openMapsDialog(),
+    onClose: () => overlay.close(),
+  });
+  settingsDialogView = view;
+  overlay.open();
   window.requestAnimationFrame(() => view.focus());
 }
 

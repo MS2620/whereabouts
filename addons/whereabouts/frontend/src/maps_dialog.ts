@@ -879,8 +879,12 @@ export function buildMapsDialogView(
       top.append(text, regionStatusPill(region));
       const meta = el("div", { class: "maps-region-meta" });
       meta.append(
-        el("span", { text: `~${formatMb(region.est_pbf_mb)} download` }),
-        el("span", { text: `~${region.est_ram_gb} GB RAM` }),
+        el("span", {
+          text:
+            region.hosted && region.hosted_bytes
+              ? `${formatBytes(region.hosted_bytes)} download`
+              : `~${formatMb(region.est_pbf_mb)} map data`,
+        }),
       );
       item.append(top, meta);
       item.addEventListener("click", () => {
@@ -925,8 +929,12 @@ export function buildMapsDialogView(
     );
     if (subParts.length > 0) meta.append(el("span", { text: subParts.join(" · ") }));
     meta.append(
-      el("span", { text: `~${formatMb(region.est_pbf_mb)} download` }),
-      el("span", { text: `~${region.est_ram_gb} GB RAM` }),
+      el("span", {
+        text:
+          region.hosted && region.hosted_bytes
+            ? `${formatBytes(region.hosted_bytes)} pre-built download`
+            : `~${formatMb(region.est_pbf_mb)} OSM source`,
+      }),
     );
     card.append(meta);
 
@@ -954,6 +962,7 @@ export function buildMapsDialogView(
     card.append(checkboxLabel);
 
     const jobRunning = job?.status === "running";
+    const hasPrebuiltOption = Boolean(region.hosted || full?.worker_configured);
 
     if (region.hosted) {
       const button = labeledButton(
@@ -963,7 +972,13 @@ export function buildMapsDialogView(
       );
       button.disabled = installBusy || jobRunning;
       button.addEventListener("click", () => void startInstall(region, "auto", false));
-      card.append(button);
+      card.append(
+        button,
+        el("p", {
+          class: "maps-hint",
+          text: "Downloads pre-built tiles directly — runs within your Valhalla tile cache (default 512 MB RAM) with no extra build RAM needed.",
+        }),
+      );
     } else if (full?.worker_configured) {
       const consent = el("div", { class: "maps-consent", role: "note" });
       const consentTitle = el("div", { class: "maps-consent-title" });
@@ -977,7 +992,7 @@ export function buildMapsDialogView(
         ),
         el("strong", { text: "5–15 minutes" }),
         document.createTextNode(
-          "). Once finished, Whereabouts downloads it automatically — and future users get it immediately too.",
+          "). Once finished, Whereabouts downloads it automatically and runs using only your Valhalla tile cache (default 512 MB RAM).",
         ),
       );
       const button = labeledButton(
@@ -1009,13 +1024,22 @@ export function buildMapsDialogView(
     localRow.append(localButton);
     localRow.append(
       el("p", {
-        class: region.can_build_locally ? "maps-hint" : "maps-hint maps-warn-text",
+        class: !region.can_build_locally && !hasPrebuiltOption ? "maps-hint maps-warn-text" : "maps-hint",
         text: region.can_build_locally
-          ? "Builds routing tiles on this device using its CPU and RAM (~5–15 minutes). The device may feel slower while building."
-          : region.local_build_reason || "Local build is not available on this device.",
+          ? `Compiles routing tiles on this device (peaks at ~${region.est_ram_gb} GB build RAM, ~5–15 minutes); running pre-built tiles only uses ~512 MB cache. The device may feel slower while building.`
+          : `Unavailable here: ${region.local_build_reason || "local build is not supported on this device"}. Compiling tiles locally peaks at ~${region.est_ram_gb} GB RAM; running pre-built tiles only uses ~512 MB cache.`,
       }),
     );
-    card.append(localRow);
+    if (hasPrebuiltOption) {
+      const details = el("details", { class: "maps-local-details" });
+      details.append(
+        el("summary", { text: "Advanced: build locally on this device" }),
+        localRow,
+      );
+      card.append(details);
+    } else {
+      card.append(localRow);
+    }
 
     selectedRegionHost.append(card);
   }

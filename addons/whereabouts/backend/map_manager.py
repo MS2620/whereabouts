@@ -299,12 +299,12 @@ class MapManager:
         if est_ram > 0:
             if caps["total_ram_gb"] is not None and caps["total_ram_gb"] < est_ram:
                 return False, (
-                    f"needs about {est_ram:.1f} GB RAM, "
+                    f"local build needs about {est_ram:.1f} GB RAM, "
                     f"this device has {caps['total_ram_gb']:.1f} GB"
                 )
             if caps["available_ram_gb"] is not None and caps["available_ram_gb"] < est_ram:
                 return False, (
-                    f"needs about {est_ram:.1f} GB free RAM, "
+                    f"local build needs about {est_ram:.1f} GB free RAM, "
                     f"only {caps['available_ram_gb']:.1f} GB available"
                 )
         return True, None

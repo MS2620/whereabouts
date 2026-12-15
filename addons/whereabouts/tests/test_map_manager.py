@@ -389,7 +389,7 @@ def test_can_build_locally_checks_ram(runtime, monkeypatch):
         {"pbf_url": "https://example.test/big.pbf", "est_pbf_mb": 500, "est_ram_gb": 12.0}
     )
     assert ok_heavy is False
-    assert reason_heavy is not None and "RAM" in reason_heavy
+    assert reason_heavy is not None and "RAM" in reason_heavy and "local build" in reason_heavy
 
     ok_small, reason_small = runtime.maps.can_build_locally(
         {"pbf_url": "https://example.test/small.pbf", "est_pbf_mb": 50, "est_ram_gb": 1.5}

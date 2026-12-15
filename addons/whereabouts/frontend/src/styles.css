@@ -1541,6 +1541,23 @@ button { cursor: pointer; }
 .maps-local-build { display: grid; gap: 6px; }
 .maps-local-build .btn { width: 100%; }
 
+.maps-local-details {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.maps-local-details > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-2);
+  list-style-position: inside;
+  padding: 2px 0;
+}
+.maps-local-details[open] > summary {
+  margin-bottom: 8px;
+  color: var(--text-1);
+}
+
 .maps-rematch-banner { border-color: var(--accent); background: var(--accent-soft); }
 .maps-rematch-text { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; }
 .maps-rematch-text svg { color: var(--accent); flex: none; margin-top: 1px; }

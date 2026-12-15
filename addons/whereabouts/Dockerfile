@@ -7,7 +7,7 @@
 # architecture; the default below keeps a plain `docker build` working.
 ARG BUILD_FROM=ghcr.io/valhalla/valhalla-scripted:3.9.3
 
-FROM node:22-slim AS frontend
+FROM --platform=$BUILDPLATFORM node:22-slim AS frontend
 WORKDIR /build
 # package-lock.json makes `npm ci` reproducible; the lockfile pins every platform's
 # optional esbuild/rollup binary, so the Linux build stage installs the right ones

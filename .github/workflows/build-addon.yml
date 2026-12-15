@@ -84,14 +84,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Resolve image version
-        id: version
+      - name: Resolve image metadata
+        id: meta
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
-          fi
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          addon_version="$(grep -m1 '^version:' addons/whereabouts/config.yaml | sed -E 's/^version:[[:space:]]*["'\'']?([^"'\''# ]+).*/\1/')"
+          repo_img="ghcr.io/${owner}/whereabouts-${{ matrix.ha_arch }}"
+          {
+            echo "tags<<EOF"
+            echo "${repo_img}:${addon_version}"
+            echo "${repo_img}:latest"
+            if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+              tag_ver="${GITHUB_REF_NAME#v}"
+              if [[ "${tag_ver}" != "${addon_version}" ]]; then
+                echo "${repo_img}:${tag_ver}"
+              fi
+            fi
+            if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+              echo "${repo_img}:sha-${GITHUB_SHA::12}"
+            fi
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Build and push Whereabouts (${{ matrix.ha_arch }})
         uses: docker/build-push-action@v6
@@ -101,9 +114,7 @@ jobs:
           push: true
           build-args: |
             BUILD_FROM=ghcr.io/valhalla/valhalla-scripted:3.9.3
-          tags: |
-            ghcr.io/${{ github.repository_owner }}/whereabouts-${{ matrix.ha_arch }}:latest
-            ghcr.io/${{ github.repository_owner }}/whereabouts-${{ matrix.ha_arch }}:${{ steps.version.outputs.value }}
+          tags: ${{ steps.meta.outputs.tags }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

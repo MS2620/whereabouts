@@ -1,0 +1,3058 @@
+[
+  {
+    "id": "europe/great-britain",
+    "name": "Great Britain",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -8.65,
+      49.87,
+      1.77,
+      60.86
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain-latest.osm.pbf",
+    "est_pbf_mb": 1500,
+    "est_ram_gb": 12.5,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/great-britain/england",
+    "name": "England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -5.72,
+      49.96,
+      1.77,
+      55.81
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england-latest.osm.pbf",
+    "est_pbf_mb": 1300,
+    "est_ram_gb": 10.8,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/great-britain/england/greater-london",
+    "name": "Greater London",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -0.51,
+      51.28,
+      0.33,
+      51.7
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/greater-london-latest.osm.pbf",
+    "est_pbf_mb": 70,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/south-east",
+    "name": "South East England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -1.42,
+      50.73,
+      1.45,
+      52.14
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/south-east-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/north-west",
+    "name": "North West England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -3.64,
+      52.95,
+      -1.98,
+      55.19
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/north-west-latest.osm.pbf",
+    "est_pbf_mb": 190,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/east-midlands",
+    "name": "East Midlands",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -2.09,
+      52.05,
+      0.36,
+      53.53
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/east-midlands-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/yorkshire-and-the-humber",
+    "name": "Yorkshire and the Humber",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -2.57,
+      53.3,
+      0.15,
+      54.57
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/yorkshire-and-the-humber-latest.osm.pbf",
+    "est_pbf_mb": 230,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/south-west",
+    "name": "South West England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -6.42,
+      49.86,
+      -1.61,
+      52.03
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/south-west-latest.osm.pbf",
+    "est_pbf_mb": 230,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/west-midlands",
+    "name": "West Midlands",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -3.24,
+      52.0,
+      -1.42,
+      53.06
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/west-midlands-latest.osm.pbf",
+    "est_pbf_mb": 200,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/north-east",
+    "name": "North East England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -2.69,
+      54.45,
+      -0.79,
+      55.81
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/north-east-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/england/east-of-england",
+    "name": "East of England",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -0.75,
+      51.4,
+      1.77,
+      53.03
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/england/east-of-england-latest.osm.pbf",
+    "est_pbf_mb": 230,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/great-britain/scotland",
+    "name": "Scotland",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -8.65,
+      54.63,
+      -0.72,
+      60.86
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/scotland-latest.osm.pbf",
+    "est_pbf_mb": 190,
+    "est_ram_gb": 2.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/great-britain/wales",
+    "name": "Wales",
+    "continent": "Europe",
+    "parent": "United Kingdom",
+    "bbox": [
+      -5.47,
+      51.37,
+      -2.65,
+      53.44
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/great-britain/wales-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/ireland-and-northern-ireland",
+    "name": "Ireland and Northern Ireland",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -10.6,
+      51.4,
+      -5.4,
+      55.45
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/ireland-and-northern-ireland-latest.osm.pbf",
+    "est_pbf_mb": 110,
+    "est_ram_gb": 2.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/isle-of-man",
+    "name": "Isle of Man",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -4.83,
+      54.04,
+      -4.31,
+      54.42
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/isle-of-man-latest.osm.pbf",
+    "est_pbf_mb": 6,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/france",
+    "name": "France",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -5.15,
+      41.33,
+      9.57,
+      51.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/france-latest.osm.pbf",
+    "est_pbf_mb": 4200,
+    "est_ram_gb": 35.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/france/ile-de-france",
+    "name": "Île-de-France",
+    "continent": "Europe",
+    "parent": "France",
+    "bbox": [
+      1.44,
+      48.12,
+      3.56,
+      49.24
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf",
+    "est_pbf_mb": 320,
+    "est_ram_gb": 2.7,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/germany",
+    "name": "Germany",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      5.86,
+      47.27,
+      15.04,
+      55.06
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/germany-latest.osm.pbf",
+    "est_pbf_mb": 4200,
+    "est_ram_gb": 35.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/germany/bayern",
+    "name": "Bayern",
+    "continent": "Europe",
+    "parent": "Germany",
+    "bbox": [
+      8.97,
+      47.27,
+      13.84,
+      50.57
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/germany/bayern-latest.osm.pbf",
+    "est_pbf_mb": 800,
+    "est_ram_gb": 6.7,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/germany/nordrhein-westfalen",
+    "name": "Nordrhein-Westfalen",
+    "continent": "Europe",
+    "parent": "Germany",
+    "bbox": [
+      5.86,
+      50.32,
+      9.47,
+      52.53
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/germany/nordrhein-westfalen-latest.osm.pbf",
+    "est_pbf_mb": 1100,
+    "est_ram_gb": 9.2,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/germany/berlin",
+    "name": "Berlin",
+    "continent": "Europe",
+    "parent": "Germany",
+    "bbox": [
+      13.09,
+      52.34,
+      13.76,
+      52.68
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/germany/berlin-latest.osm.pbf",
+    "est_pbf_mb": 75,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/germany/baden-wuerttemberg",
+    "name": "Baden-Württemberg",
+    "continent": "Europe",
+    "parent": "Germany",
+    "bbox": [
+      7.51,
+      47.53,
+      10.51,
+      49.79
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/germany/baden-wuerttemberg-latest.osm.pbf",
+    "est_pbf_mb": 650,
+    "est_ram_gb": 5.4,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/spain",
+    "name": "Spain",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -9.3,
+      35.95,
+      3.32,
+      43.79
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/spain-latest.osm.pbf",
+    "est_pbf_mb": 1300,
+    "est_ram_gb": 10.8,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/portugal",
+    "name": "Portugal",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -9.55,
+      36.95,
+      -6.18,
+      42.16
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/portugal-latest.osm.pbf",
+    "est_pbf_mb": 260,
+    "est_ram_gb": 2.2,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/italy",
+    "name": "Italy",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      6.62,
+      36.65,
+      18.52,
+      47.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/italy-latest.osm.pbf",
+    "est_pbf_mb": 1900,
+    "est_ram_gb": 15.8,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/netherlands",
+    "name": "Netherlands",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      3.36,
+      50.75,
+      7.23,
+      53.55
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/netherlands-latest.osm.pbf",
+    "est_pbf_mb": 1100,
+    "est_ram_gb": 9.2,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/belgium",
+    "name": "Belgium",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      2.54,
+      49.49,
+      6.41,
+      51.51
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/belgium-latest.osm.pbf",
+    "est_pbf_mb": 500,
+    "est_ram_gb": 4.2,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/luxembourg",
+    "name": "Luxembourg",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      5.73,
+      49.45,
+      6.53,
+      50.18
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/switzerland",
+    "name": "Switzerland",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      5.96,
+      45.82,
+      10.49,
+      47.81
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/switzerland-latest.osm.pbf",
+    "est_pbf_mb": 500,
+    "est_ram_gb": 4.2,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/austria",
+    "name": "Austria",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      9.53,
+      46.37,
+      17.16,
+      49.02
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/austria-latest.osm.pbf",
+    "est_pbf_mb": 600,
+    "est_ram_gb": 5.0,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/poland",
+    "name": "Poland",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      14.12,
+      49.0,
+      24.15,
+      54.84
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/poland-latest.osm.pbf",
+    "est_pbf_mb": 1900,
+    "est_ram_gb": 15.8,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/czech-republic",
+    "name": "Czech Republic",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      12.09,
+      48.55,
+      18.86,
+      51.06
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/czech-republic-latest.osm.pbf",
+    "est_pbf_mb": 1000,
+    "est_ram_gb": 8.3,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/slovakia",
+    "name": "Slovakia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      16.83,
+      47.73,
+      22.57,
+      49.61
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/slovakia-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/hungary",
+    "name": "Hungary",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      16.11,
+      45.74,
+      22.9,
+      48.59
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/hungary-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/denmark",
+    "name": "Denmark",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      8.07,
+      54.56,
+      15.16,
+      57.75
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/denmark-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/sweden",
+    "name": "Sweden",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      11.11,
+      55.34,
+      24.16,
+      69.06
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/sweden-latest.osm.pbf",
+    "est_pbf_mb": 800,
+    "est_ram_gb": 6.7,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/norway",
+    "name": "Norway",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      4.5,
+      57.96,
+      31.08,
+      71.19
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/norway-latest.osm.pbf",
+    "est_pbf_mb": 900,
+    "est_ram_gb": 7.5,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/finland",
+    "name": "Finland",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      19.5,
+      59.81,
+      31.59,
+      70.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/finland-latest.osm.pbf",
+    "est_pbf_mb": 550,
+    "est_ram_gb": 4.6,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/iceland",
+    "name": "Iceland",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      -24.55,
+      63.29,
+      -13.5,
+      66.57
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/iceland-latest.osm.pbf",
+    "est_pbf_mb": 45,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/greece",
+    "name": "Greece",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      19.37,
+      34.8,
+      28.25,
+      41.75
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/greece-latest.osm.pbf",
+    "est_pbf_mb": 400,
+    "est_ram_gb": 3.3,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/croatia",
+    "name": "Croatia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      13.49,
+      42.39,
+      19.45,
+      46.56
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/croatia-latest.osm.pbf",
+    "est_pbf_mb": 250,
+    "est_ram_gb": 2.1,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/slovenia",
+    "name": "Slovenia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      13.38,
+      45.42,
+      16.61,
+      46.88
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/slovenia-latest.osm.pbf",
+    "est_pbf_mb": 120,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/romania",
+    "name": "Romania",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      20.26,
+      43.62,
+      29.72,
+      48.27
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/romania-latest.osm.pbf",
+    "est_pbf_mb": 550,
+    "est_ram_gb": 4.6,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/bulgaria",
+    "name": "Bulgaria",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      22.36,
+      41.23,
+      28.61,
+      44.22
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/bulgaria-latest.osm.pbf",
+    "est_pbf_mb": 250,
+    "est_ram_gb": 2.1,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/estonia",
+    "name": "Estonia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      21.76,
+      57.51,
+      28.21,
+      59.68
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/latvia",
+    "name": "Latvia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      20.97,
+      55.67,
+      28.24,
+      58.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+    "est_pbf_mb": 100,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/lithuania",
+    "name": "Lithuania",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      20.94,
+      53.9,
+      26.84,
+      56.45
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/lithuania-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/serbia",
+    "name": "Serbia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      18.83,
+      42.23,
+      23.01,
+      46.19
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/serbia-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/bosnia-herzegovina",
+    "name": "Bosnia-Herzegovina",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      15.72,
+      42.56,
+      19.62,
+      45.28
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/bosnia-herzegovina-latest.osm.pbf",
+    "est_pbf_mb": 100,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/albania",
+    "name": "Albania",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      19.29,
+      39.62,
+      21.06,
+      42.66
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/albania-latest.osm.pbf",
+    "est_pbf_mb": 70,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/montenegro",
+    "name": "Montenegro",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      18.42,
+      41.85,
+      20.36,
+      43.56
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/montenegro-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/macedonia",
+    "name": "North Macedonia",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      20.45,
+      40.85,
+      23.03,
+      42.37
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/macedonia-latest.osm.pbf",
+    "est_pbf_mb": 55,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/moldova",
+    "name": "Moldova",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      26.62,
+      45.47,
+      30.16,
+      48.49
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/moldova-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/ukraine",
+    "name": "Ukraine",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      22.14,
+      44.39,
+      40.23,
+      52.38
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/ukraine-latest.osm.pbf",
+    "est_pbf_mb": 700,
+    "est_ram_gb": 5.8,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/turkey",
+    "name": "Turkey",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      25.66,
+      35.81,
+      44.82,
+      42.11
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/turkey-latest.osm.pbf",
+    "est_pbf_mb": 1000,
+    "est_ram_gb": 8.3,
+    "seed_popular": true
+  },
+  {
+    "id": "europe/cyprus",
+    "name": "Cyprus",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      32.27,
+      34.57,
+      34.6,
+      35.7
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/cyprus-latest.osm.pbf",
+    "est_pbf_mb": 30,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/malta",
+    "name": "Malta",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      14.18,
+      35.79,
+      14.58,
+      36.08
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/malta-latest.osm.pbf",
+    "est_pbf_mb": 12,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/andorra",
+    "name": "Andorra",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      1.41,
+      42.43,
+      1.79,
+      42.66
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/andorra-latest.osm.pbf",
+    "est_pbf_mb": 6,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/belarus",
+    "name": "Belarus",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      23.16,
+      51.26,
+      32.77,
+      56.17
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/belarus-latest.osm.pbf",
+    "est_pbf_mb": 250,
+    "est_ram_gb": 2.1,
+    "seed_popular": false
+  },
+  {
+    "id": "europe/monaco",
+    "name": "Monaco",
+    "continent": "Europe",
+    "parent": null,
+    "bbox": [
+      7.4,
+      43.72,
+      7.44,
+      43.75
+    ],
+    "pbf_url": "https://download.geofabrik.de/europe/monaco-latest.osm.pbf",
+    "est_pbf_mb": 2,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/alabama",
+    "name": "Alabama",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -88.47,
+      30.14,
+      -84.89,
+      35.01
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/alabama-latest.osm.pbf",
+    "est_pbf_mb": 150,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/alaska",
+    "name": "Alaska",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -179.15,
+      51.21,
+      -129.98,
+      71.39
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/alaska-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/arizona",
+    "name": "Arizona",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -114.82,
+      31.33,
+      -109.04,
+      37.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/arizona-latest.osm.pbf",
+    "est_pbf_mb": 160,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/arkansas",
+    "name": "Arkansas",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -94.62,
+      33.0,
+      -89.64,
+      36.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/arkansas-latest.osm.pbf",
+    "est_pbf_mb": 110,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/california",
+    "name": "California",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -124.41,
+      32.53,
+      -114.13,
+      42.01
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/california-latest.osm.pbf",
+    "est_pbf_mb": 950,
+    "est_ram_gb": 7.9,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/colorado",
+    "name": "Colorado",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -109.06,
+      36.99,
+      -102.04,
+      41.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/colorado-latest.osm.pbf",
+    "est_pbf_mb": 180,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/connecticut",
+    "name": "Connecticut",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -73.73,
+      40.98,
+      -71.79,
+      42.05
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/connecticut-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/delaware",
+    "name": "Delaware",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -75.79,
+      38.45,
+      -75.05,
+      39.84
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/delaware-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/district-of-columbia",
+    "name": "District of Columbia",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -77.12,
+      38.79,
+      -76.91,
+      38.99
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/district-of-columbia-latest.osm.pbf",
+    "est_pbf_mb": 8,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/florida",
+    "name": "Florida",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -87.63,
+      24.4,
+      -80.03,
+      31.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/florida-latest.osm.pbf",
+    "est_pbf_mb": 450,
+    "est_ram_gb": 3.8,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/georgia",
+    "name": "Georgia",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -85.61,
+      30.36,
+      -80.84,
+      35.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/georgia-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/hawaii",
+    "name": "Hawaii",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -160.25,
+      18.91,
+      -154.81,
+      22.24
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/hawaii-latest.osm.pbf",
+    "est_pbf_mb": 15,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/idaho",
+    "name": "Idaho",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -117.24,
+      41.99,
+      -111.04,
+      49.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/idaho-latest.osm.pbf",
+    "est_pbf_mb": 70,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/illinois",
+    "name": "Illinois",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -91.51,
+      36.97,
+      -87.02,
+      42.51
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/illinois-latest.osm.pbf",
+    "est_pbf_mb": 300,
+    "est_ram_gb": 2.5,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/indiana",
+    "name": "Indiana",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -88.1,
+      37.77,
+      -84.78,
+      41.76
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/indiana-latest.osm.pbf",
+    "est_pbf_mb": 160,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/iowa",
+    "name": "Iowa",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -96.64,
+      40.37,
+      -90.14,
+      43.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/iowa-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/kansas",
+    "name": "Kansas",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -102.05,
+      36.99,
+      -94.59,
+      40.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/kansas-latest.osm.pbf",
+    "est_pbf_mb": 110,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/kentucky",
+    "name": "Kentucky",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -89.57,
+      36.5,
+      -81.96,
+      39.15
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/kentucky-latest.osm.pbf",
+    "est_pbf_mb": 140,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/louisiana",
+    "name": "Louisiana",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -94.04,
+      28.93,
+      -88.82,
+      33.02
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/louisiana-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/maine",
+    "name": "Maine",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -71.08,
+      42.98,
+      -66.95,
+      47.46
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/maine-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/maryland",
+    "name": "Maryland",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -79.49,
+      37.91,
+      -75.05,
+      39.72
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/maryland-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/massachusetts",
+    "name": "Massachusetts",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -73.51,
+      41.24,
+      -69.93,
+      42.89
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/massachusetts-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/michigan",
+    "name": "Michigan",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -90.42,
+      41.7,
+      -82.41,
+      48.31
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/michigan-latest.osm.pbf",
+    "est_pbf_mb": 200,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/minnesota",
+    "name": "Minnesota",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -97.24,
+      43.5,
+      -89.49,
+      49.38
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/minnesota-latest.osm.pbf",
+    "est_pbf_mb": 180,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/mississippi",
+    "name": "Mississippi",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -91.66,
+      30.17,
+      -88.1,
+      35.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/mississippi-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/missouri",
+    "name": "Missouri",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -95.77,
+      35.99,
+      -89.1,
+      40.61
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/missouri-latest.osm.pbf",
+    "est_pbf_mb": 170,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/montana",
+    "name": "Montana",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -116.05,
+      44.36,
+      -104.04,
+      49.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/montana-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/nebraska",
+    "name": "Nebraska",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -104.05,
+      39.99,
+      -95.31,
+      43.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/nebraska-latest.osm.pbf",
+    "est_pbf_mb": 80,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/nevada",
+    "name": "Nevada",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -120.01,
+      35.0,
+      -114.04,
+      42.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/nevada-latest.osm.pbf",
+    "est_pbf_mb": 70,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/new-hampshire",
+    "name": "New Hampshire",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -72.56,
+      42.7,
+      -70.61,
+      45.31
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/new-hampshire-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/new-jersey",
+    "name": "New Jersey",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -75.56,
+      38.93,
+      -73.89,
+      41.36
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/new-jersey-latest.osm.pbf",
+    "est_pbf_mb": 120,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/new-mexico",
+    "name": "New Mexico",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -109.05,
+      31.33,
+      -103.0,
+      37.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/new-mexico-latest.osm.pbf",
+    "est_pbf_mb": 80,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/new-york",
+    "name": "New York",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -79.76,
+      40.5,
+      -71.86,
+      45.02
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/new-york-latest.osm.pbf",
+    "est_pbf_mb": 400,
+    "est_ram_gb": 3.3,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/north-carolina",
+    "name": "North Carolina",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -84.32,
+      33.84,
+      -75.46,
+      36.59
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/north-carolina-latest.osm.pbf",
+    "est_pbf_mb": 230,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/north-dakota",
+    "name": "North Dakota",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -104.05,
+      45.94,
+      -96.55,
+      49.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/north-dakota-latest.osm.pbf",
+    "est_pbf_mb": 45,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/ohio",
+    "name": "Ohio",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -84.82,
+      38.4,
+      -80.52,
+      42.33
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/ohio-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/oklahoma",
+    "name": "Oklahoma",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -103.0,
+      33.62,
+      -94.43,
+      37.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/oklahoma-latest.osm.pbf",
+    "est_pbf_mb": 120,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/oregon",
+    "name": "Oregon",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -124.57,
+      41.99,
+      -116.46,
+      46.29
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/oregon-latest.osm.pbf",
+    "est_pbf_mb": 180,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/pennsylvania",
+    "name": "Pennsylvania",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -80.52,
+      39.72,
+      -74.69,
+      42.27
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/pennsylvania-latest.osm.pbf",
+    "est_pbf_mb": 280,
+    "est_ram_gb": 2.3,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/puerto-rico",
+    "name": "Puerto Rico",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -67.95,
+      17.92,
+      -65.22,
+      18.52
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/puerto-rico-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/rhode-island",
+    "name": "Rhode Island",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -71.91,
+      41.32,
+      -71.12,
+      42.02
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/rhode-island-latest.osm.pbf",
+    "est_pbf_mb": 20,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/south-carolina",
+    "name": "South Carolina",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -83.35,
+      32.03,
+      -78.54,
+      35.22
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/south-carolina-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/south-dakota",
+    "name": "South Dakota",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -104.06,
+      42.48,
+      -96.44,
+      45.94
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/south-dakota-latest.osm.pbf",
+    "est_pbf_mb": 50,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/tennessee",
+    "name": "Tennessee",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -90.31,
+      34.98,
+      -81.65,
+      36.68
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/tennessee-latest.osm.pbf",
+    "est_pbf_mb": 170,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/texas",
+    "name": "Texas",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -106.65,
+      25.84,
+      -93.51,
+      36.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/texas-latest.osm.pbf",
+    "est_pbf_mb": 750,
+    "est_ram_gb": 6.2,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/utah",
+    "name": "Utah",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -114.05,
+      36.99,
+      -109.04,
+      42.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/utah-latest.osm.pbf",
+    "est_pbf_mb": 100,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/vermont",
+    "name": "Vermont",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -73.44,
+      42.73,
+      -71.46,
+      45.02
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/vermont-latest.osm.pbf",
+    "est_pbf_mb": 30,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/virginia",
+    "name": "Virginia",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -83.68,
+      36.54,
+      -75.24,
+      39.47
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/virginia-latest.osm.pbf",
+    "est_pbf_mb": 230,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/washington",
+    "name": "Washington",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -124.85,
+      45.54,
+      -116.92,
+      49.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/washington-latest.osm.pbf",
+    "est_pbf_mb": 210,
+    "est_ram_gb": 2.0,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/us/west-virginia",
+    "name": "West Virginia",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -82.64,
+      37.2,
+      -77.72,
+      40.64
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/west-virginia-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/wisconsin",
+    "name": "Wisconsin",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -92.89,
+      42.49,
+      -86.25,
+      47.08
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/wisconsin-latest.osm.pbf",
+    "est_pbf_mb": 150,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/us/wyoming",
+    "name": "Wyoming",
+    "continent": "North America",
+    "parent": "United States",
+    "bbox": [
+      -111.06,
+      40.99,
+      -104.05,
+      45.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/us/wyoming-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada",
+    "name": "Canada",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -141.0,
+      41.68,
+      -52.62,
+      83.11
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada-latest.osm.pbf",
+    "est_pbf_mb": 3200,
+    "est_ram_gb": 26.7,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/canada/ontario",
+    "name": "Ontario",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -95.15,
+      41.68,
+      -74.34,
+      56.86
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/ontario-latest.osm.pbf",
+    "est_pbf_mb": 900,
+    "est_ram_gb": 7.5,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/canada/quebec",
+    "name": "Quebec",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -79.76,
+      44.99,
+      -57.11,
+      62.59
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/quebec-latest.osm.pbf",
+    "est_pbf_mb": 700,
+    "est_ram_gb": 5.8,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/canada/british-columbia",
+    "name": "British Columbia",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -139.06,
+      48.3,
+      -114.03,
+      60.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/british-columbia-latest.osm.pbf",
+    "est_pbf_mb": 550,
+    "est_ram_gb": 4.6,
+    "seed_popular": true
+  },
+  {
+    "id": "north-america/canada/alberta",
+    "name": "Alberta",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -120.0,
+      48.99,
+      -109.99,
+      60.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/alberta-latest.osm.pbf",
+    "est_pbf_mb": 400,
+    "est_ram_gb": 3.3,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/manitoba",
+    "name": "Manitoba",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -102.0,
+      48.99,
+      -88.99,
+      60.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/manitoba-latest.osm.pbf",
+    "est_pbf_mb": 120,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/saskatchewan",
+    "name": "Saskatchewan",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -110.0,
+      48.99,
+      -101.36,
+      60.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/saskatchewan-latest.osm.pbf",
+    "est_pbf_mb": 110,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/nova-scotia",
+    "name": "Nova Scotia",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -66.42,
+      43.42,
+      -59.68,
+      47.03
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/nova-scotia-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/new-brunswick",
+    "name": "New Brunswick",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -69.05,
+      44.62,
+      -63.77,
+      48.07
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/new-brunswick-latest.osm.pbf",
+    "est_pbf_mb": 50,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/newfoundland-and-labrador",
+    "name": "Newfoundland and Labrador",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -67.82,
+      46.61,
+      -52.62,
+      60.38
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/newfoundland-and-labrador-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/canada/prince-edward-island",
+    "name": "Prince Edward Island",
+    "continent": "North America",
+    "parent": "Canada",
+    "bbox": [
+      -64.42,
+      45.95,
+      -61.97,
+      47.06
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/canada/prince-edward-island-latest.osm.pbf",
+    "est_pbf_mb": 12,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "north-america/mexico",
+    "name": "Mexico",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -117.13,
+      14.54,
+      -86.71,
+      32.72
+    ],
+    "pbf_url": "https://download.geofabrik.de/north-america/mexico-latest.osm.pbf",
+    "est_pbf_mb": 700,
+    "est_ram_gb": 5.8,
+    "seed_popular": true
+  },
+  {
+    "id": "central-america/costa-rica",
+    "name": "Costa Rica",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -85.95,
+      8.03,
+      -82.55,
+      11.22
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/costa-rica-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/panama",
+    "name": "Panama",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -83.05,
+      7.2,
+      -77.17,
+      9.65
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/panama-latest.osm.pbf",
+    "est_pbf_mb": 45,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/guatemala",
+    "name": "Guatemala",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -92.24,
+      13.74,
+      -88.22,
+      17.82
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/guatemala-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/jamaica",
+    "name": "Jamaica",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -78.37,
+      17.7,
+      -76.18,
+      18.53
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/jamaica-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/cuba",
+    "name": "Cuba",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -84.95,
+      19.83,
+      -74.13,
+      23.28
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/cuba-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/haiti-and-domrep",
+    "name": "Haiti and Dominican Republic",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -74.48,
+      17.47,
+      -68.32,
+      20.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/haiti-and-domrep-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/el-salvador",
+    "name": "El Salvador",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -90.13,
+      13.15,
+      -87.69,
+      14.45
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/el-salvador-latest.osm.pbf",
+    "est_pbf_mb": 20,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/honduras",
+    "name": "Honduras",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -89.35,
+      12.98,
+      -83.15,
+      16.51
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/honduras-latest.osm.pbf",
+    "est_pbf_mb": 30,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/nicaragua",
+    "name": "Nicaragua",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -87.69,
+      10.71,
+      -83.13,
+      15.03
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/nicaragua-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "central-america/belize",
+    "name": "Belize",
+    "continent": "North America",
+    "parent": null,
+    "bbox": [
+      -89.23,
+      15.89,
+      -88.1,
+      18.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/central-america/belize-latest.osm.pbf",
+    "est_pbf_mb": 8,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "australia-oceania/australia",
+    "name": "Australia",
+    "continent": "Oceania",
+    "parent": null,
+    "bbox": [
+      112.92,
+      -43.74,
+      153.64,
+      -10.67
+    ],
+    "pbf_url": "https://download.geofabrik.de/australia-oceania/australia-latest.osm.pbf",
+    "est_pbf_mb": 1100,
+    "est_ram_gb": 9.2,
+    "seed_popular": true
+  },
+  {
+    "id": "australia-oceania/new-zealand",
+    "name": "New Zealand",
+    "continent": "Oceania",
+    "parent": null,
+    "bbox": [
+      166.51,
+      -47.29,
+      178.55,
+      -34.43
+    ],
+    "pbf_url": "https://download.geofabrik.de/australia-oceania/new-zealand-latest.osm.pbf",
+    "est_pbf_mb": 450,
+    "est_ram_gb": 3.8,
+    "seed_popular": true
+  },
+  {
+    "id": "australia-oceania/fiji",
+    "name": "Fiji",
+    "continent": "Oceania",
+    "parent": null,
+    "bbox": [
+      176.8,
+      -19.2,
+      180.0,
+      -16.1
+    ],
+    "pbf_url": "https://download.geofabrik.de/australia-oceania/fiji-latest.osm.pbf",
+    "est_pbf_mb": 12,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "australia-oceania/papua-new-guinea",
+    "name": "Papua New Guinea",
+    "continent": "Oceania",
+    "parent": null,
+    "bbox": [
+      140.84,
+      -11.66,
+      155.97,
+      -1.32
+    ],
+    "pbf_url": "https://download.geofabrik.de/australia-oceania/papua-new-guinea-latest.osm.pbf",
+    "est_pbf_mb": 20,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/brazil",
+    "name": "Brazil",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -73.99,
+      -33.75,
+      -34.79,
+      5.27
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/brazil-latest.osm.pbf",
+    "est_pbf_mb": 1900,
+    "est_ram_gb": 15.8,
+    "seed_popular": true
+  },
+  {
+    "id": "south-america/argentina",
+    "name": "Argentina",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -73.58,
+      -55.06,
+      -53.59,
+      -21.78
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/argentina-latest.osm.pbf",
+    "est_pbf_mb": 500,
+    "est_ram_gb": 4.2,
+    "seed_popular": true
+  },
+  {
+    "id": "south-america/chile",
+    "name": "Chile",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -75.64,
+      -55.98,
+      -66.42,
+      -17.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/chile-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/colombia",
+    "name": "Colombia",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -79.01,
+      -4.23,
+      -66.87,
+      12.46
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/colombia-latest.osm.pbf",
+    "est_pbf_mb": 300,
+    "est_ram_gb": 2.5,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/peru",
+    "name": "Peru",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -81.33,
+      -18.35,
+      -68.65,
+      -0.04
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/peru-latest.osm.pbf",
+    "est_pbf_mb": 220,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/ecuador",
+    "name": "Ecuador",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -81.08,
+      -5.01,
+      -75.19,
+      1.44
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/ecuador-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/uruguay",
+    "name": "Uruguay",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -58.44,
+      -34.97,
+      -53.07,
+      -30.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/uruguay-latest.osm.pbf",
+    "est_pbf_mb": 70,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/paraguay",
+    "name": "Paraguay",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -62.65,
+      -27.61,
+      -54.24,
+      -19.29
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/paraguay-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/bolivia",
+    "name": "Bolivia",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -69.65,
+      -22.9,
+      -57.45,
+      -9.68
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/bolivia-latest.osm.pbf",
+    "est_pbf_mb": 100,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/venezuela",
+    "name": "Venezuela",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -73.35,
+      0.65,
+      -59.8,
+      12.2
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/venezuela-latest.osm.pbf",
+    "est_pbf_mb": 160,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/guyana",
+    "name": "Guyana",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -61.4,
+      1.17,
+      -56.48,
+      8.56
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/guyana-latest.osm.pbf",
+    "est_pbf_mb": 20,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "south-america/suriname",
+    "name": "Suriname",
+    "continent": "South America",
+    "parent": null,
+    "bbox": [
+      -58.07,
+      1.84,
+      -53.98,
+      6.0
+    ],
+    "pbf_url": "https://download.geofabrik.de/south-america/suriname-latest.osm.pbf",
+    "est_pbf_mb": 12,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/japan",
+    "name": "Japan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      122.93,
+      24.04,
+      145.82,
+      45.52
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/japan-latest.osm.pbf",
+    "est_pbf_mb": 1300,
+    "est_ram_gb": 10.8,
+    "seed_popular": true
+  },
+  {
+    "id": "asia/south-korea",
+    "name": "South Korea",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      124.6,
+      33.19,
+      131.87,
+      38.61
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/south-korea-latest.osm.pbf",
+    "est_pbf_mb": 300,
+    "est_ram_gb": 2.5,
+    "seed_popular": true
+  },
+  {
+    "id": "asia/taiwan",
+    "name": "Taiwan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      119.31,
+      21.9,
+      122.0,
+      25.3
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/taiwan-latest.osm.pbf",
+    "est_pbf_mb": 180,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/india",
+    "name": "India",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      68.16,
+      6.75,
+      97.41,
+      35.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/india-latest.osm.pbf",
+    "est_pbf_mb": 1300,
+    "est_ram_gb": 10.8,
+    "seed_popular": true
+  },
+  {
+    "id": "asia/indonesia",
+    "name": "Indonesia",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      95.29,
+      -11.01,
+      141.03,
+      6.08
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/indonesia-latest.osm.pbf",
+    "est_pbf_mb": 600,
+    "est_ram_gb": 5.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/malaysia-singapore-brunei",
+    "name": "Malaysia, Singapore and Brunei",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      99.64,
+      0.85,
+      119.27,
+      7.36
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": true
+  },
+  {
+    "id": "asia/thailand",
+    "name": "Thailand",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      97.34,
+      5.61,
+      105.64,
+      20.46
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/thailand-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/vietnam",
+    "name": "Vietnam",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      102.14,
+      8.18,
+      109.47,
+      23.39
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/vietnam-latest.osm.pbf",
+    "est_pbf_mb": 250,
+    "est_ram_gb": 2.1,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/philippines",
+    "name": "Philippines",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      116.93,
+      4.59,
+      126.6,
+      21.12
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/philippines-latest.osm.pbf",
+    "est_pbf_mb": 180,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/israel-and-palestine",
+    "name": "Israel and Palestine",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      34.22,
+      29.49,
+      35.9,
+      33.34
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/israel-and-palestine-latest.osm.pbf",
+    "est_pbf_mb": 90,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/gcc-states",
+    "name": "GCC States",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      34.51,
+      16.0,
+      59.84,
+      32.15
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/gcc-states-latest.osm.pbf",
+    "est_pbf_mb": 400,
+    "est_ram_gb": 3.3,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/jordan",
+    "name": "Jordan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      34.96,
+      29.19,
+      39.3,
+      33.38
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/jordan-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/sri-lanka",
+    "name": "Sri Lanka",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      79.65,
+      5.92,
+      81.88,
+      9.83
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/sri-lanka-latest.osm.pbf",
+    "est_pbf_mb": 45,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/nepal",
+    "name": "Nepal",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      80.06,
+      26.35,
+      88.2,
+      30.45
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/nepal-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/pakistan",
+    "name": "Pakistan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      60.87,
+      23.69,
+      77.84,
+      37.13
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/pakistan-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/bangladesh",
+    "name": "Bangladesh",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      88.01,
+      20.74,
+      92.67,
+      26.63
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/bangladesh-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/china",
+    "name": "China",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      73.5,
+      18.16,
+      134.77,
+      53.56
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/china-latest.osm.pbf",
+    "est_pbf_mb": 2200,
+    "est_ram_gb": 18.3,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/kazakhstan",
+    "name": "Kazakhstan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      46.49,
+      40.57,
+      87.31,
+      55.44
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/kazakhstan-latest.osm.pbf",
+    "est_pbf_mb": 200,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/georgia",
+    "name": "Georgia",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      39.98,
+      41.05,
+      46.72,
+      43.59
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/georgia-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/armenia",
+    "name": "Armenia",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      43.45,
+      38.84,
+      46.63,
+      41.3
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/armenia-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/azerbaijan",
+    "name": "Azerbaijan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      44.79,
+      38.39,
+      50.37,
+      41.91
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/azerbaijan-latest.osm.pbf",
+    "est_pbf_mb": 45,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/cambodia",
+    "name": "Cambodia",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      102.34,
+      10.41,
+      107.63,
+      14.69
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/cambodia-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/laos",
+    "name": "Laos",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      100.09,
+      13.91,
+      107.63,
+      22.5
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/laos-latest.osm.pbf",
+    "est_pbf_mb": 25,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/mongolia",
+    "name": "Mongolia",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      87.75,
+      41.59,
+      119.93,
+      52.15
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/mongolia-latest.osm.pbf",
+    "est_pbf_mb": 30,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "asia/uzbekistan",
+    "name": "Uzbekistan",
+    "continent": "Asia",
+    "parent": null,
+    "bbox": [
+      55.99,
+      37.18,
+      73.15,
+      45.59
+    ],
+    "pbf_url": "https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf",
+    "est_pbf_mb": 50,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/south-africa",
+    "name": "South Africa",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      16.46,
+      -34.84,
+      32.89,
+      -22.13
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/south-africa-latest.osm.pbf",
+    "est_pbf_mb": 350,
+    "est_ram_gb": 2.9,
+    "seed_popular": true
+  },
+  {
+    "id": "africa/morocco",
+    "name": "Morocco",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      -13.17,
+      27.66,
+      -1.12,
+      35.93
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/morocco-latest.osm.pbf",
+    "est_pbf_mb": 160,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/egypt",
+    "name": "Egypt",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      24.7,
+      22.0,
+      36.87,
+      31.67
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/egypt-latest.osm.pbf",
+    "est_pbf_mb": 150,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/kenya",
+    "name": "Kenya",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      33.89,
+      -4.68,
+      41.86,
+      5.03
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/kenya-latest.osm.pbf",
+    "est_pbf_mb": 120,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/nigeria",
+    "name": "Nigeria",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      2.67,
+      4.27,
+      14.68,
+      13.89
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/nigeria-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/ghana",
+    "name": "Ghana",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      -3.26,
+      4.71,
+      1.2,
+      11.17
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/ghana-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/tanzania",
+    "name": "Tanzania",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      29.34,
+      -11.75,
+      40.44,
+      -0.99
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/tanzania-latest.osm.pbf",
+    "est_pbf_mb": 100,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/ethiopia",
+    "name": "Ethiopia",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      32.95,
+      3.42,
+      47.99,
+      14.89
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/ethiopia-latest.osm.pbf",
+    "est_pbf_mb": 60,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/tunisia",
+    "name": "Tunisia",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      7.52,
+      30.23,
+      11.6,
+      37.54
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/tunisia-latest.osm.pbf",
+    "est_pbf_mb": 50,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/algeria",
+    "name": "Algeria",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      -8.67,
+      18.96,
+      12.0,
+      37.09
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/algeria-latest.osm.pbf",
+    "est_pbf_mb": 130,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/namibia",
+    "name": "Namibia",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      11.72,
+      -28.97,
+      25.26,
+      -16.96
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/namibia-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/botswana",
+    "name": "Botswana",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      19.99,
+      -26.91,
+      29.37,
+      -17.78
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/botswana-latest.osm.pbf",
+    "est_pbf_mb": 30,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/uganda",
+    "name": "Uganda",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      29.57,
+      -1.48,
+      35.04,
+      4.23
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/uganda-latest.osm.pbf",
+    "est_pbf_mb": 50,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/senegal",
+    "name": "Senegal",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      -17.53,
+      12.31,
+      -11.36,
+      16.69
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/senegal-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/cameroon",
+    "name": "Cameroon",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      8.49,
+      1.65,
+      16.19,
+      13.08
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/cameroon-latest.osm.pbf",
+    "est_pbf_mb": 40,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  },
+  {
+    "id": "africa/madagascar",
+    "name": "Madagascar",
+    "continent": "Africa",
+    "parent": null,
+    "bbox": [
+      43.22,
+      -25.61,
+      50.48,
+      -11.95
+    ],
+    "pbf_url": "https://download.geofabrik.de/africa/madagascar-latest.osm.pbf",
+    "est_pbf_mb": 35,
+    "est_ram_gb": 2.0,
+    "seed_popular": false
+  }
+]

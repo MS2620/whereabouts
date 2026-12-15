@@ -54,7 +54,7 @@ test-results/
 *.db-journal
 *.sqlite
 *.sqlite3
-data/
+/data/
 local-data/
 
 # Large map/asset artefacts (stored on PC and HAOS /share, not in git)
@@ -68,3 +68,4 @@ valhalla_tiles/
 tmp/
 .tmp/
 *.log
+.wrangler/

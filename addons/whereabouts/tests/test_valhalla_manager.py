@@ -28,8 +28,8 @@ def test_options_defaults_match_whereabouts_v2():
     assert opts.tiles_tar == ""
     assert opts.server_threads == 2
     assert opts.max_cache_size_mb == 512
-    assert opts.catalog_url == ""
-    assert opts.worker_url == ""
+    assert opts.catalog_url == "https://github.com/MS2620/whereabouts/releases/download/catalog/regions.json"
+    assert opts.worker_url == "https://whereabouts-region-relay.mauro-sousa97.workers.dev/"
     assert opts.units == "imperial"
     assert opts.speed_tolerance_pct == 10.0
     assert opts.speed_tolerance_mph == 2.0

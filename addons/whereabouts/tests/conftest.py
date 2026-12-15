@@ -32,7 +32,7 @@ def tmp_settings(tmp_path):
         data_dir=str(tmp_path),
         db_path=db_path,
         static_dir=str(static_dir),
-        options=Options(pmtiles_path=str(pmtiles)),
+        options=Options(pmtiles_path=str(pmtiles), catalog_url="", worker_url=""),
     )
     return settings
 

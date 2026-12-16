@@ -10,7 +10,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./styles.css";
 
 import type { DeviceLive, LiveSnapshot, NewDevice, TripSummary } from "./api";
-import { api, ApiError } from "./api";
+import { api, ApiError, apiUrl } from "./api";
 import { LiveFeed, type LiveStatus } from "./live";
 import { RoadMap, type RouteMode } from "./map";
 import { LivePanel } from "./livepanel";
@@ -93,8 +93,7 @@ function buildShell(): Shell {
 
   const topbar = el("div", { class: "topbar" });
   const brand = el("div", { class: "brand" });
-  const mark = el("span", { class: "brand-mark" });
-  mark.append(icon("map", 18));
+  const mark = el("img", { class: "brand-mark", src: apiUrl("icon.svg"), alt: "" });
   const brandText = el("div", { style: "display:grid;line-height:1.15;min-width:0" });
   brandText.append(
     el("span", { class: "brand-name", text: "Whereabouts" }),

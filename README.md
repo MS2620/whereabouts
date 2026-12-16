@@ -1,4 +1,6 @@
-# Whereabouts
+<h1 align="center">
+  <img src="docs/brand/whereabouts.svg" alt="Whereabouts" width="376">
+</h1>
 
 Self-hosted, privacy-first family location and journey tracking for Home Assistant — a local-first Life360 alternative packaged as a single multi-architecture (`amd64` / `aarch64`) Home Assistant add-on with a FastAPI backend, MapLibre UI via Ingress, and built-in Valhalla map matching.
 

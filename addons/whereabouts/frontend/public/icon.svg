@@ -1,14 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Whereabouts">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#2f8cf0"/>
-      <stop offset="1" stop-color="#0f5fb8"/>
+    <linearGradient id="blue" x1=".18" y1="0" x2=".75" y2="1">
+      <stop stop-color="#1186ff"/>
+      <stop offset=".59" stop-color="#1261ee"/>
+      <stop offset="1" stop-color="#2435cf"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2=".1" y2="1">
+      <stop stop-color="#9affd7"/>
+      <stop offset="1" stop-color="#29e7d1"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M128 356c0-54 44-56 44-96s-40-38-40-72 30-60 72-60" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="20" stroke-linecap="round" stroke-dasharray="6 26"/>
-  <circle cx="116" cy="128" r="34" fill="#fff" fill-opacity=".35"/>
-  <circle cx="118" cy="354" r="40" fill="#fff"/>
-  <circle cx="118" cy="354" r="17" fill="#2f8cf0"/>
-  <path d="M285 96 383 416l-98-56-98 56L285 96Z" fill="#fff"/>
+  <rect width="128" height="128" rx="30" fill="url(#blue)"/>
+  <path fill="none" stroke="#fff" stroke-width="14.8" stroke-linecap="round"
+        d="M22.5 38 36.4 89 C38.1 95.5 44 95.5 46.4 89 L56 60
+           C58.2 53 63.8 53 66 60 L75.6 89 C78 95.5 83.9 95.5 85.6 89 L92 66"/>
+  <path fill="url(#mint)" fill-rule="evenodd" transform="translate(99.5 34) rotate(16) scale(1.03)"
+        d="M0-16 C9-16 16-9.1 16-.4 C16 7.7 8.5 14.5 1.65 20
+           A2.65 2.65 0 0 1-1.65 20 C-8.5 14.5-16 7.7-16-.4 C-16-9.1-9-16 0-16Z
+           M-6.8-.4a6.8 6.8 0 1 0 13.6 0a6.8 6.8 0 1 0-13.6 0Z"/>
 </svg>

@@ -1,5 +1,5 @@
 name: "Whereabouts"
-version: "2.0.4"
+version: "2.0.5"
 slug: "whereabouts"
 image: "ghcr.io/ms2620/whereabouts-{arch}"
 description: "Self-hosted Life360 alternative with built-in multi-region Valhalla map matching and online/offline maps"

@@ -187,15 +187,8 @@ button { cursor: pointer; }
 
 .brand-mark {
   width: 30px; height: 30px;
-  border-radius: 9px;
-  display: grid;
-  place-items: center;
-  background: var(--accent);
-  color: var(--accent-contrast);
   flex: none;
 }
-
-.brand-mark svg { display: block; }
 
 .brand-name {
   font-weight: 700;
@@ -1034,6 +1027,8 @@ button { cursor: pointer; }
 }
 
 .onboarding h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.setup-title { display: flex; align-items: center; gap: 10px; }
+.setup-title img { flex: none; }
 .onboarding p { margin: 0; color: var(--text-2); font-size: 14px; }
 
 .field { display: grid; gap: 6px; }

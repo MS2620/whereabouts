@@ -2,7 +2,7 @@
  * First-run flow: no devices are registered yet, so ask for a person's name
  * and show the one-time ingestion token exactly as the backend returns it.
  */
-import { api, ApiError, type NewDevice } from "./api";
+import { api, ApiError, apiUrl, type NewDevice } from "./api";
 import { el, icon } from "./store";
 import { renderTokenView, type TokenViewHandle } from "./token";
 
@@ -55,7 +55,10 @@ export function renderOnboarding(root: HTMLElement, callbacks: OnboardingCallbac
 
   const intro = el("div", { style: "display:grid;gap:6px" });
   intro.append(
-    el("h1", { text: "Set up Whereabouts" }),
+    el("h1", { class: "setup-title" },
+      el("img", { src: apiUrl("icon.svg"), alt: "", width: 36, height: 36 }),
+      "Set up Whereabouts",
+    ),
     el("p", {
       text:
         "Whereabouts needs at least one tracked phone. Create one now — you'll get a one-time token to paste into Overland or OwnTracks on that iPhone. The map itself is fully local.",

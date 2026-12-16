@@ -72,3 +72,6 @@ tmp/
 
 # Local-only docs (landing page, launch kit, working copies - kept off GitHub; public screenshots live in /screenshots and the logo at /whereabouts.svg)
 docs/
+
+# Local promo video recording scripts (depend on the ignored docs/promo sources)
+tools/promo/

@@ -5,6 +5,10 @@
 Self-hosted, privacy-first family location and journey tracking for Home Assistant — a local-first Life360 alternative packaged as a single multi-architecture (`amd64` / `aarch64`) Home Assistant add-on with a FastAPI backend, MapLibre UI via Ingress, and built-in Valhalla map matching.
 
 <p align="center">
+  <a href="https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FMS2620%2Fwhereabouts"><img src="https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg" alt="Add Whereabouts to Home Assistant"></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/live-map-dark.png" alt="Whereabouts Live Map in Dark Mode showing aliased demo people Alex, Sam, and Jordan around Oxford" width="900">
 </p>
 
@@ -281,3 +285,9 @@ docker build -t whereabouts:local .
 - If `geofabrik_regions.json` changed, `python tools/sync_allowed_regions.py --check` passes.
 - Relative asset/fetch URLs in `frontend/` work unchanged under a Home Assistant Ingress subpath (no leading `/` API calls).
 - No real locations, hostnames, bearer tokens, API keys, or `.db` files included in commits or screenshots.
+
+---
+
+## License
+
+Whereabouts is released under the MIT License — see [LICENSE](LICENSE).

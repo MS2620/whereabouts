@@ -69,3 +69,6 @@ tmp/
 .tmp/
 *.log
 .wrangler/
+
+# Local-only docs (landing page, screenshots, brand sources - kept off GitHub)
+docs/

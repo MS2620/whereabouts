@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/brand/whereabouts.svg" alt="Whereabouts" width="376">
+  <img src="whereabouts.svg" alt="Whereabouts" width="376">
 </h1>
 
 Self-hosted, privacy-first family location and journey tracking for Home Assistant — a local-first Life360 alternative packaged as a single multi-architecture (`amd64` / `aarch64`) Home Assistant add-on with a FastAPI backend, MapLibre UI via Ingress, and built-in Valhalla map matching.
@@ -9,7 +9,7 @@ Self-hosted, privacy-first family location and journey tracking for Home Assista
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/live-map-dark.png" alt="Whereabouts Live Map in Dark Mode showing aliased demo people Alex, Sam, and Jordan around Oxford" width="900">
+  <img src="screenshots/live-map-dark.png" alt="Whereabouts Live Map in Dark Mode showing aliased demo people Alex, Sam, and Jordan around Oxford" width="900">
 </p>
 
 ## What Whereabouts is and what it does
@@ -35,14 +35,14 @@ Whereabouts turns GPS updates from your household's phones (via **Overland** or 
 
 | Live Map (Dark) | Live Map (Light) |
 |---|---|
-| ![Live Map Dark](docs/screenshots/live-map-dark.png) | ![Live Map Light](docs/screenshots/live-map-light.png) |
+| ![Live Map Dark](screenshots/live-map-dark.png) | ![Live Map Light](screenshots/live-map-light.png) |
 
 | Trip Inspector (Speed Chart, Road Breakdown & Events) | Maps & Routing (Offline Map and Local Road Matching) |
 |---|---|
-| ![Trip Inspector](docs/screenshots/trip-inspector.png) | ![Maps and Routing](docs/screenshots/maps-routing.png) |
+| ![Trip Inspector](screenshots/trip-inspector.png) | ![Maps and Routing](screenshots/maps-routing.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile-view.png" alt="Whereabouts mobile layout in dark mode showing live map and bottom people sheet" width="360">
+  <img src="screenshots/mobile-view.png" alt="Whereabouts mobile layout in dark mode showing live map and bottom people sheet" width="360">
 </p>
 
 ---
@@ -191,7 +191,7 @@ Contributions are welcome! Here is everything needed to hack on the backend, fro
 | [`.github/workflows/build-addon.yml`](.github/workflows/build-addon.yml) | Runs tests/checks on push/PR and builds multi-arch GHCR images (`amd64`, `aarch64`) on `v*` tags or `workflow_dispatch`. |
 | [`.github/workflows/build-region.yml`](.github/workflows/build-region.yml) | Builds regional Valhalla archives from Geofabrik PBFs and merges `regions.json` into the `catalog` GitHub Release. |
 | [`tools/`](tools) | Catalog sync script (`sync_allowed_regions.py`), CI build script (`ci/build_and_publish_region.py`), PowerShell/WSL manual tile tooling, and Phase 0 validation (`validate_phase0.py`). See [`tools/README.md`](tools/README.md). |
-| `docs/screenshots/` | Showcase PNGs rendered with synthetic aliased demo data. |
+| `screenshots/` | Showcase PNGs rendered with synthetic aliased demo data (and the `whereabouts.svg` logo in the repo root). |
 | [`addons/valhalla_gb/`](addons/valhalla_gb) | Deprecated 1.x companion add-on (see [`addons/valhalla_gb/DOCS.md`](addons/valhalla_gb/DOCS.md)). |
 
 ### Running Locally for Development

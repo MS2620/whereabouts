@@ -70,5 +70,5 @@ tmp/
 *.log
 .wrangler/
 
-# Local-only docs (landing page, screenshots, brand sources - kept off GitHub)
+# Local-only docs (landing page, launch kit, working copies - kept off GitHub; public screenshots live in /screenshots and the logo at /whereabouts.svg)
 docs/

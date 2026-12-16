@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="../../docs/brand/whereabouts.svg" alt="Whereabouts" width="376">
+  <img src="../../whereabouts.svg" alt="Whereabouts" width="376">
 </h1>
 
 FastAPI backend, trip state machine, Valhalla map-matching client and MapLibre UI for Home

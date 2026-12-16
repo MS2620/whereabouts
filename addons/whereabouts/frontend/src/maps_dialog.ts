@@ -9,15 +9,15 @@ import {
   type MapConfig,
   type MapConfigFull,
   type MapJob,
-  type MapMode,
+  type MapsConfigUpdate,
   type RegionInstallSource,
   type RegionItem,
   type RemoteApiKeyMode,
-  type ValhallaMode,
 } from "./api";
 import { clear, el, icon } from "./store";
 
-type ValhallaTab = ValhallaMode;
+type Page = "overview" | "regions" | "download" | "remote" | "advanced";
+type RegionKind = "map" | "routing";
 
 const CONTINENTS = ["All", "Europe", "North America", "Oceania", "South America", "Asia", "Africa"] as const;
 
@@ -29,7 +29,7 @@ const REMOTE_KEY_MODES: Array<{ value: RemoteApiKeyMode; label: string }> = [
 
 interface MapsDialogOptions {
   onConfigUpdated: () => void;
-  onClose: () => void;
+  title: HTMLElement;
 }
 
 export interface MapsDialogView {
@@ -39,73 +39,69 @@ export interface MapsDialogView {
   updateFromSnapshot(config: MapConfig): void;
 }
 
-interface FeedbackMessage {
-  text: string;
-  kind: "info" | "success" | "error";
-}
-
 export function buildMapsDialogView(
   parent: HTMLElement,
   options: MapsDialogOptions,
 ): MapsDialogView {
   let disposed = false;
-  let loading = true;
-  let loadError: string | null = null;
   let full: MapConfigFull | null = null;
-  let regions: RegionItem[] = [];
-  let suggestedIds: string[] = [];
-  let catalogError: string | null = null;
-
-  let selectedMapMode: MapMode = "offline";
-  let selectedTab: ValhallaTab = "local";
-  let selectedRegionId: string | null = null;
-  let searchQuery = "";
-  let continent: (typeof CONTINENTS)[number] = "All";
-  let alsoExtract = true;
-
-  let onlineStyleValue = "";
-  let remoteUrlValue = "";
-  let remoteKeyValue = "";
-  let remoteKeyMode: RemoteApiKeyMode = "query_api_key";
-  let remoteLiveValue = false;
-
-  let message: FeedbackMessage | null = null;
-  let modeBusy = false;
-  let onlineSaving = false;
-  let tabBusy = false;
-  let remoteSaving = false;
-  let installBusy = false;
-  let extractBusy = false;
-  let cancelBusy = false;
-  let rematchBusy = false;
-  let uploadBusy = false;
-  let uploadStatus: string | null = null;
-
+  let page: Page = "overview";
+  let kind: RegionKind = "routing";
+  let busy = false;
   let job: MapJob | null = null;
+  let cancelBusy = false;
   let jobPollTimer: number | null = null;
   let pollInFlight = false;
 
-  let chipsHost: HTMLElement | null = null;
-  let regionListHost: HTMLElement | null = null;
-  let selectedRegionHost: HTMLElement | null = null;
-  let suggestedHost: HTMLElement | null = null;
-  let uploadStatusHost: HTMLElement | null = null;
+  // Browsing a region never changes the current map or matching service.
+  let regions: RegionItem[] | null = null;
+  let suggestedIds: string[] = [];
+  let catalogError: string | null = null;
+  let regionsLoading = false;
+  let chosen: RegionItem | null = null;
+  let searchQuery = "";
+  let continent = "All";
+  let listScroll = 0;
 
-  const root = el("div", { class: "dialog-view maps-dialog" });
-  const feedbackHost = el("div");
+  const root = el("div", { class: "dialog-view maps-manager" });
+  const feedbackHost = el("div", { hidden: true });
   const jobHost = el("div", { hidden: true });
-  const basemapHost = el("section", { class: "maps-section", "aria-label": "Visual basemap" });
+  const content = el("div", { class: "maps-content" });
   const pendingHost = el("div", { hidden: true });
-  const routingHost = el("section", {
-    class: "maps-section",
-    "aria-label": "Road matching and speed limits",
-  });
+  root.append(feedbackHost, jobHost, content);
 
-  /* ------------------------------ helpers ---------------------------- */
+  function setMessage(kind: "success" | "error", text: string): void {
+    const banner = el("div", {
+      class: "maps-banner is-" + kind,
+      role: kind === "error" ? "alert" : "status",
+    });
+    const dismiss = el("button", { class: "maps-banner-close", type: "button", "aria-label": "Dismiss message" });
+    dismiss.append(icon("close", 16));
+    dismiss.onclick = clearMessage;
+    banner.append(icon(kind === "error" ? "warning" : "check", 16),
+      el("span", { text }), dismiss);
+    feedbackHost.replaceChildren(banner);
+    feedbackHost.hidden = false;
+    parent.scrollTop = 0;
+  }
 
-  function setMessage(kind: FeedbackMessage["kind"], text: string): void {
-    message = { kind, text };
-    renderFeedback();
+  function clearMessage(): void {
+    feedbackHost.replaceChildren();
+    feedbackHost.hidden = true;
+  }
+
+  function regionName(id: string | null): string {
+    if (!id || id === "custom") return "Custom region";
+    return full?.installed_region_names?.[id] ??
+      regions?.find((region) => region.id === id)?.name ??
+      full?.suggested_regions.find((region) => region.id === id)?.name ??
+      id.slice(id.lastIndexOf("/") + 1).replaceAll("-", " ").replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  // A restored backup may contain the region preferences without the archives.
+  function installedRegion(config: MapConfigFull, target: RegionKind): string | null {
+    if (target === "map") return config.pmtiles_available ? config.settings.installed_pmtiles_region : null;
+    return config.valhalla_status.state === "no_tiles" ? null : config.settings.installed_valhalla_region;
   }
 
   function describeError(error: unknown, fallback: string): string {
@@ -119,11 +115,6 @@ export function buildMapsDialogView(
     }
     if (error instanceof Error && error.message) return error.message;
     return fallback;
-  }
-
-  function regionName(id: string | null | undefined): string | null {
-    if (!id) return null;
-    return regions.find((region) => region.id === id)?.name ?? id;
   }
 
   function formatMb(mb: number): string {
@@ -153,7 +144,7 @@ export function buildMapsDialogView(
       value.includes("not_installed") ||
       value.includes("no tiles")
     ) {
-      return "No tiles installed";
+      return "No region";
     }
     if (value.includes("error") || value.includes("fail")) return "Error";
     if (value.includes("stop") || value === "off") return "Stopped";
@@ -209,1122 +200,544 @@ export function buildMapsDialogView(
     return pill;
   }
 
-  function regionStatus(region: RegionItem): { label: string; cls: string } {
-    if (region.installed_valhalla) return { label: "Installed", cls: "is-good" };
-    if (region.cloud_status === "building" || region.cloud_status === "queued") {
-      return { label: "Building in cloud", cls: "is-warn" };
-    }
-    if (region.hosted) return { label: "Ready to download", cls: "is-info" };
-    if (full?.worker_configured) return { label: "Cloud build (~5–15 min)", cls: "is-neutral" };
-    if (region.can_build_locally) return { label: "Local build", cls: "is-neutral" };
-    return { label: "Unavailable", cls: "is-bad" };
+  function hint(text: string, warn = false): HTMLElement {
+    return el("p", { class: warn ? "maps-hint maps-warn-text" : "maps-hint", text });
   }
 
-  function regionStatusPill(region: RegionItem): HTMLElement {
-    const status = regionStatus(region);
-    return statusPill(status.label, status.cls);
+  function heading(symbol: Parameters<typeof icon>[0], text: string): HTMLElement {
+    return el("h3", { class: "maps-heading" }, icon(symbol, 18), text);
   }
 
-  function ensureSelectedRegion(): void {
-    if (selectedRegionId && regions.some((region) => region.id === selectedRegionId)) return;
-    const settingsId = full?.settings.selected_region_id ?? null;
-    if (settingsId && regions.some((region) => region.id === settingsId)) {
-      selectedRegionId = settingsId;
-      return;
-    }
-    const suggested =
-      suggestedIds.find((id) => regions.some((region) => region.id === id)) ??
-      full?.suggested_regions.find((item) => regions.some((region) => region.id === item.id))?.id ??
-      null;
-    if (suggested) {
-      selectedRegionId = suggested;
-      return;
-    }
-    selectedRegionId =
-      regions.find((region) => region.installed_valhalla)?.id ??
-      regions[0]?.id ??
-      settingsId ??
-      null;
+  function action(label: string, run: () => void, className = "btn primary"): HTMLButtonElement {
+    const button = el("button", { type: "button", class: className, text: label, disabled: busy });
+    button.onclick = run;
+    return button;
   }
 
-  /* ------------------------------- data ------------------------------ */
+  function navigate(next: Page): void {
+    page = next;
+    clearMessage();
+    const titles: Record<Page, string> = {
+      overview: "Maps & Routing",
+      regions: kind === "map" ? "Offline maps" : "Local road matching",
+      download: chosen?.name ?? "Region",
+      remote: "Remote server",
+      advanced: "Advanced settings",
+    };
+    options.title.replaceChildren();
+    if (page !== "overview") {
+      const back = action("", () => navigate(next === "download" ? "regions" : "overview"), "maps-back");
+      back.setAttribute("aria-label", next === "download" ? "Back to regions" : "Back to Maps & Routing");
+      back.append(icon("chevron-left", 21));
+      options.title.append(back);
+    }
+    options.title.append(el("span", { text: titles[page] }));
+    renderContent();
+    if (page === "regions" && !regions && !regionsLoading) void loadRegions();
+    parent.scrollTop = page === "regions" ? listScroll : 0;
+    options.title.focus({ preventScroll: true });
+  }
+
+  function renderContent(): void {
+    if (!full || disposed) return;
+    clear(content);
+    switch (page) {
+      case "overview": renderOverview(full); break;
+      case "regions": renderPicker(full); break;
+      case "download": if (chosen) renderDownload(full, chosen); break;
+      case "advanced": renderAdvanced(full); break;
+      case "remote": renderRemote(full); break;
+    }
+  }
 
   async function loadInitial(): Promise<void> {
-    loading = true;
-    loadError = null;
-    renderAll();
+    clearMessage();
+    content.replaceChildren(el("div", { class: "skeleton" }), el("div", { class: "skeleton" }));
     try {
       const config = await api.mapsConfig();
       if (disposed) return;
       full = config;
-      applyInitialState(config);
-      loading = false;
-      renderAll();
+      job = config.active_job;
+      renderJob();
       syncJobPolling();
+      renderContent();
     } catch (error) {
       if (disposed) return;
-      loading = false;
-      loadError = describeError(error, "Could not load map settings from Whereabouts.");
-      renderAll();
-      return;
+      setMessage("error", describeError(error, "Could not load map settings."));
+      content.replaceChildren(action("Retry", () => void loadInitial()));
     }
-    await loadRegions();
   }
 
-  async function loadRegions(): Promise<void> {
+  // Disable the current controls without recreating a form or discarding typed values.
+  function setBusy(value: boolean): void {
+    busy = value;
+    for (const host of [content, options.title]) {
+      host.querySelectorAll<HTMLButtonElement | HTMLInputElement | HTMLSelectElement>(
+        value ? "button:enabled, input:enabled, select:enabled" : "[data-map-busy]",
+      ).forEach(control => {
+        control.disabled = value;
+        control.toggleAttribute("data-map-busy", value);
+      });
+    }
+    content.setAttribute("aria-busy", String(value));
+  }
+
+  async function runAction(operation: () => Promise<void>, fallback: string): Promise<void> {
+    if (busy || disposed) return;
+    clearMessage();
+    setBusy(true);
     try {
-      const response = await api.mapsRegions();
-      if (disposed) return;
-      regions = Array.isArray(response.regions) ? response.regions : [];
-      suggestedIds = Array.isArray(response.suggested_region_ids)
-        ? response.suggested_region_ids
-        : [];
-      catalogError = response.catalog_error ?? null;
+      await operation();
     } catch (error) {
-      if (disposed) return;
-      catalogError = describeError(error, "Could not load the region catalog.");
+      if (!disposed) setMessage("error", describeError(error, fallback));
+    } finally {
+      setBusy(false);
     }
-    ensureSelectedRegion();
-    renderAll();
   }
 
-  async function reloadAfterChange(): Promise<void> {
-    try {
-      const config = await api.mapsConfig();
+  function save(update: MapsConfigUpdate, message?: string): void {
+    void runAction(async () => {
+      const config = await api.updateMapsConfig(update);
       if (disposed) return;
       full = config;
-    } catch {
-      /* keep the previous config; the next snapshot will catch up */
-    }
-    try {
-      const response = await api.mapsRegions();
-      if (disposed) return;
-      regions = Array.isArray(response.regions) ? response.regions : [];
-      suggestedIds = Array.isArray(response.suggested_region_ids)
-        ? response.suggested_region_ids
-        : [];
-      catalogError = response.catalog_error ?? null;
-    } catch {
-      /* keep the previous catalog */
-    }
-    if (disposed) return;
-    job = full?.active_job ?? job;
-    ensureSelectedRegion();
-    renderAll();
-    syncJobPolling();
+      setBusy(false);
+      navigate("overview");
+      if (message) setMessage("success", message);
+      options.onConfigUpdated();
+    }, "Could not save map settings.");
   }
 
-  function applyInitialState(config: MapConfigFull): void {
-    selectedMapMode = config.effective_map_mode ?? config.settings.map_mode ?? "online";
-    selectedTab =
-      config.effective_valhalla_mode === "remote"
-        ? "remote"
-        : config.effective_valhalla_mode === "off"
-          ? "off"
-          : "local";
-    onlineStyleValue = config.settings.online_style_url ?? "";
-    remoteUrlValue = config.settings.remote_valhalla_url ?? "";
-    remoteKeyMode = config.settings.remote_api_key_mode ?? "query_api_key";
-    remoteLiveValue = config.settings.remote_live_matching === true;
-    remoteKeyValue = "";
-    job = config.active_job ?? null;
-    if (config.settings.selected_region_id) selectedRegionId = config.settings.selected_region_id;
+  function modes(label: string, current: string, items: [string, string, () => void][]): HTMLElement {
+    const group = el("div", { class: "maps-tabs", role: "group", "aria-label": label });
+    for (const [value, name, select] of items) {
+      const button = action(name, () => { if (value !== current) select(); }, "maps-tab");
+      button.setAttribute("aria-pressed", String(value === current));
+      group.append(button);
+    }
+    return group;
   }
 
-  /* ----------------------------- rendering --------------------------- */
-
-  function renderAll(): void {
-    clear(root);
-    if (loading && !full) {
-      root.append(el("div", { class: "skeleton" }), el("div", { class: "skeleton" }));
-      return;
-    }
-    if (!full) {
-      const card = el("div", { class: "maps-card maps-load-error" });
-      card.append(
-        icon("warning", 20),
-        el("p", { class: "maps-hint", text: loadError ?? "Could not load map settings." }),
-      );
-      const retry = labeledButton("btn", "refresh", "Retry");
-      retry.addEventListener("click", () => void loadInitial());
-      card.append(retry);
-      root.append(card);
-      return;
-    }
-    root.append(feedbackHost, jobHost, basemapHost, routingHost);
-    renderFeedback();
-    renderJob();
-    renderBasemap();
-    renderRouting();
-  }
-
-  function renderFeedback(): void {
-    clear(feedbackHost);
-    if (!message) {
-      feedbackHost.hidden = true;
-      return;
-    }
-    feedbackHost.hidden = false;
-    const kindClass =
-      message.kind === "error" ? "is-error" : message.kind === "success" ? "is-success" : "is-info";
-    const banner = el("div", {
-      class: `maps-banner ${kindClass}`,
-      role: message.kind === "error" ? "alert" : "status",
-    });
-    banner.append(
-      icon(message.kind === "error" ? "warning" : message.kind === "success" ? "check" : "sliders", 16),
-      el("span", { text: message.text }),
+  function regionRow(target: RegionKind, installed: boolean, id: string | null, bytes: number | null): HTMLElement {
+    const isMap = target === "map";
+    const title = isMap ? "offline map" : "road matching";
+    const button = action("", () => openPicker(target), "maps-region-row");
+    button.append(
+      icon(installed ? (isMap ? "map" : "route") : "download", 17),
+      el("span", { class: "maps-row-name", text: installed ? regionName(id) : "Choose a region" }),
     );
-    const close = el("button", { class: "maps-banner-close", type: "button", "aria-label": "Dismiss message" });
-    close.append(icon("close", 14));
-    close.addEventListener("click", () => {
-      message = null;
-      renderFeedback();
-    });
-    banner.append(close);
-    feedbackHost.append(banner);
+    if (installed && bytes) button.append(el("span", { class: "maps-hint", text: formatBytes(bytes) }));
+    button.append(el("span", { class: "sr-only", text: " for " + title }), icon("chevron-right", 17));
+    button.disabled = job?.status === "running";
+    return button;
   }
 
-  /* ---------------------------- basemap ------------------------------ */
+  function renderOverview(config: MapConfigFull): void {
+    const { settings, valhalla_status: status } = config;
+    const offline = config.effective_map_mode === "offline";
+    const routing = config.effective_valhalla_mode;
+    const localRegion = installedRegion(config, "routing");
+    const hasTiles = !!(status.ready || localRegion || config.valhalla_tiles_bytes);
+    const serviceError = status.state !== "no_tiles" && status.error;
 
-  function renderBasemap(): void {
-    clear(basemapHost);
-    if (!full) return;
-    const config = full;
-    const title = el("div", { class: "section-title" });
-    title.append(document.createTextNode("Visual basemap"));
-    basemapHost.append(title);
-
-    const toggle = el("div", { class: "maps-mode-toggle", role: "group", "aria-label": "Visual basemap mode" });
-    const options: Array<{ mode: MapMode; label: string; sub: string; icon: Parameters<typeof icon>[0] }> = [
-      {
-        mode: "online",
-        label: "Online map",
-        sub: "Worldwide · instant · 0 MB storage",
-        icon: "globe",
-      },
-      {
-        mode: "offline",
-        label: "Offline map (PMTiles)",
-        sub: config.pmtiles_available
-          ? `Installed${config.pmtiles_bytes ? ` · ${formatBytes(config.pmtiles_bytes)}` : ""}`
-          : "No archive installed yet",
-        icon: "download",
-      },
-    ];
-    for (const option of options) {
-      const button = el("button", {
-        class: "maps-mode-btn",
-        type: "button",
-        "aria-pressed": selectedMapMode === option.mode ? "true" : "false",
-        disabled: modeBusy,
-      });
-      button.append(
-        icon(option.icon, 18),
-        el("span", { class: "maps-mode-name", text: option.label }),
-        el("span", { class: "maps-mode-sub", text: option.sub }),
-      );
-      button.addEventListener("click", () => void changeMapMode(option.mode));
-      toggle.append(button);
-    }
-    basemapHost.append(toggle);
-
-    if (selectedMapMode === "online") {
-      basemapHost.append(
-        el("p", {
-          class: "maps-hint",
-          text: "Online maps need an internet connection but use no device storage. OpenFreeMap is used by default; any MapLibre-compatible style URL works.",
-        }),
-      );
-      const field = el("div", { class: "maps-field" });
-      field.append(el("label", { for: "maps-online-style", text: "Custom MapLibre style JSON URL" }));
-      const input = el("input", {
-        id: "maps-online-style",
-        class: "maps-input",
-        type: "url",
-        inputmode: "url",
-        placeholder: "https://tiles.openfreemap.org/styles/liberty",
-        value: onlineStyleValue,
-        autocomplete: "off",
-        spellcheck: "false",
-      }) as HTMLInputElement;
-      input.addEventListener("input", () => {
-        onlineStyleValue = input.value;
-      });
-      field.append(
-        input,
-        el("span", {
-          class: "maps-hint",
-          text: "Leave blank to use OpenFreeMap (light in day mode, dark in dark mode).",
-        }),
-      );
-      basemapHost.append(field);
-      const row = el("div", { class: "maps-inline-actions" });
-      const save = el("button", { class: "btn primary", type: "button", disabled: onlineSaving });
-      if (onlineSaving) save.append(el("span", { class: "status-dot" }), document.createTextNode("Saving…"));
-      else save.append(icon("check", 18), document.createTextNode("Save style URL"));
-      save.addEventListener("click", () => void saveOnlineStyle());
-      row.append(save);
-      basemapHost.append(row);
-      return;
-    }
-
-    const card = el("div", { class: "maps-card maps-card-compact" });
-    const row = el("div", { class: "maps-status-row" });
-    row.append(
-      statusPill(
-        config.pmtiles_available ? "Offline map installed" : "No offline map installed",
-        config.pmtiles_available ? "is-good" : "is-neutral",
-      ),
+    const map = el("section", { class: "maps-section", "aria-label": "Map display" });
+    map.append(heading("globe", "Map display"),
+      modes("Map display", config.effective_map_mode, [
+        ["online", "Online", () => save({ map_mode: "online" })],
+        ["offline", "Offline", () => config.pmtiles_available ? save({ map_mode: "offline" }) : openPicker("map")],
+      ]),
     );
-    card.append(row);
-    if (config.pmtiles_available) {
-      card.append(
-        el("div", {
-          class: "maps-region-name",
-          text: regionName(config.settings.installed_pmtiles_region) ?? "Offline region",
-        }),
-        el("div", {
-          class: "maps-hint",
-          text: `Archive size: ${formatBytes(config.pmtiles_bytes)} · version ${config.settings.pmtiles_version}`,
-        }),
+    if (offline) {
+      map.append(
+        hint(config.pmtiles_available
+          ? "Street detail is limited to this region. Use Online for worldwide coverage."
+          : "Download a region to see the map without internet."),
+        regionRow("map", config.pmtiles_available, settings.installed_pmtiles_region, config.pmtiles_bytes),
       );
     } else {
-      card.append(
-        el("p", {
-          class: "maps-hint",
-          text: "No offline archive is installed yet. Download a region under Road matching → Local with “Also download offline visual map” ticked, or extract one for your selected region below.",
-        }),
+      map.append(hint(settings.online_style_url
+        ? "Using your custom map style. Internet required."
+        : "Worldwide maps from OpenFreeMap. Internet required."));
+    }
+
+    const matching = el("section", { class: "maps-section", "aria-label": "Road matching" });
+    const title = heading("route", "Road matching");
+    if (routing === "local" && (hasTiles || serviceError)) {
+      title.append(statusPill(valhallaStatusLabel(status.ready, status.state), valhallaStatusClass(status.ready, status.state)));
+    }
+    matching.append(title, modes("Road matching", routing, [
+      ["local", "Local", () => hasTiles ? save({ valhalla_mode: "local" }) : openPicker("routing")],
+      ["remote", "Remote", () => navigate("remote")],
+      ["off", "GPS only", () => save({ valhalla_mode: "off" })],
+    ]));
+    if (routing === "local") {
+      matching.append(
+        hint(hasTiles
+          ? "Home Assistant finds roads and speed limits locally."
+          : "Download a region for road names and speed limits. Trips keep recording with GPS."),
+        regionRow("routing", hasTiles, localRegion, config.valhalla_tiles_bytes),
       );
-    }
-    basemapHost.append(card);
-
-    const selected = regionName(selectedRegionId);
-    if (selected) {
-      basemapHost.append(el("p", { class: "maps-hint", text: `Selected region: ${selected}` }));
-    }
-    const extractRow = el("div", { class: "maps-inline-actions" });
-    const extract = labeledButton(
-      "btn",
-      "download",
-      extractBusy ? "Starting…" : "Extract offline map for selected region",
-    );
-    extract.disabled = extractBusy || !selectedRegionId || job?.status === "running";
-    extract.title = selected ? `Extract PMTiles for ${selected}` : "Select a region under Road matching first";
-    extract.addEventListener("click", () => void extractOfflineMap());
-    extractRow.append(extract);
-    basemapHost.append(extractRow);
-  }
-
-  async function changeMapMode(mode: MapMode): Promise<void> {
-    if (modeBusy || selectedMapMode === mode) return;
-    const previous = selectedMapMode;
-    modeBusy = true;
-    selectedMapMode = mode;
-    renderBasemap();
-    try {
-      const config = await api.updateMapsConfig({ map_mode: mode });
-      if (disposed) return;
-      full = config;
-      job = config.active_job ?? job;
-      onlineStyleValue = config.settings.online_style_url ?? onlineStyleValue;
-      modeBusy = false;
-      setMessage("success", mode === "online" ? "Online basemap enabled." : "Offline basemap enabled.");
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      modeBusy = false;
-      selectedMapMode = previous;
-      setMessage("error", describeError(error, "Could not change the map mode."));
-      renderAll();
-    }
-  }
-
-  async function saveOnlineStyle(): Promise<void> {
-    if (onlineSaving) return;
-    onlineSaving = true;
-    renderBasemap();
-    const value = onlineStyleValue.trim();
-    try {
-      const config = await api.updateMapsConfig({ online_style_url: value });
-      if (disposed) return;
-      full = config;
-      onlineStyleValue = config.settings.online_style_url ?? value;
-      onlineSaving = false;
-      setMessage(
-        "success",
-        onlineStyleValue ? "Custom online map style saved." : "Reset to the default OpenFreeMap style.",
+      if (serviceError) matching.append(hint(serviceError, true));
+    } else if (routing === "remote") {
+      matching.append(
+        hint(settings.remote_live_matching
+          ? "Your server receives live positions and completed trips."
+          : "Your server receives GPS points when each trip ends."),
+        action("Edit server settings", () => navigate("remote"), "maps-text-button"),
       );
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      onlineSaving = false;
-      setMessage("error", describeError(error, "Could not save the online map style."));
-      renderAll();
+    } else {
+      matching.append(hint("Trips use GPS points only. Choose Local for road names and speed limits on this device."));
     }
-  }
-
-  async function extractOfflineMap(): Promise<void> {
-    if (extractBusy || !selectedRegionId) return;
-    extractBusy = true;
-    renderBasemap();
-    try {
-      const response = await api.extractPmtiles(selectedRegionId);
-      if (disposed) return;
-      extractBusy = false;
-      adoptJob(response.job);
-      setMessage(
-        "info",
-        "Extracting the offline visual map. You can close this panel — it continues in the background.",
-      );
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      extractBusy = false;
-      setMessage("error", describeError(error, "Could not start the offline map extraction."));
-      renderAll();
-    }
-  }
-
-  /* --------------------------- road matching ------------------------- */
-
-  function renderRouting(): void {
-    clear(routingHost);
-    chipsHost = null;
-    regionListHost = null;
-    selectedRegionHost = null;
-    suggestedHost = null;
-    uploadStatusHost = null;
-    if (!full) return;
-
-    const title = el("div", { class: "section-title" });
-    title.append(document.createTextNode("Road matching & speed limits"));
-    routingHost.append(title);
-    routingHost.append(
-      el("p", {
-        class: "maps-hint",
-        text: "Valhalla matches GPS trips to roads and supplies speed limits. Run it on this device, use your own remote server, or record GPS only.",
-      }),
-    );
-
-    routingHost.append(pendingHost);
     renderPendingRematch();
+    matching.append(pendingHost);
 
-    const tabs = el("div", { class: "maps-tabs", role: "tablist", "aria-label": "Road matching mode" });
-    const tabOptions: Array<{ tab: ValhallaTab; label: string }> = [
-      { tab: "local", label: "Local (Private)" },
-      { tab: "remote", label: "Remote (BYO API)" },
-      { tab: "off", label: "GPS Only" },
-    ];
-    for (const option of tabOptions) {
-      const button = el("button", {
-        class: "maps-tab",
-        type: "button",
-        role: "tab",
-        "aria-selected": selectedTab === option.tab ? "true" : "false",
-        text: option.label,
-        disabled: tabBusy,
-      });
-      button.addEventListener("click", () => void selectValhallaTab(option.tab));
-      tabs.append(button);
-    }
-    routingHost.append(tabs);
-
-    if (selectedTab === "local") renderLocalTab();
-    else if (selectedTab === "remote") renderRemoteTab();
-    else renderOffTab();
+    const advanced = action("", () => navigate("advanced"), "maps-advanced");
+    advanced.append(icon("sliders", 17), "Advanced settings", icon("chevron-right", 17));
+    content.append(map, matching, advanced);
   }
 
-  async function selectValhallaTab(tab: ValhallaTab): Promise<void> {
-    if (tabBusy || selectedTab === tab) return;
-    selectedTab = tab;
-    renderRouting();
-    if (!full) return;
-    if (tab === "remote" && !(full.settings.remote_valhalla_url || "").trim()) return;
-    if (full.settings.valhalla_mode === tab) return;
-    tabBusy = true;
+  /* ---------------------------- region picker ---------------------------- */
+
+  function openPicker(target: RegionKind): void {
+    kind = target;
+    searchQuery = "";
+    continent = "All";
+    listScroll = 0;
+    chosen = null;
+    navigate("regions");
+  }
+
+  // Load the catalogue only on demand. Opening the overview needs no catalogue request.
+  async function loadRegions(): Promise<void> {
+    if (regionsLoading) return;
+    regionsLoading = true;
+    catalogError = null;
+    renderResults();
     try {
-      const config = await api.updateMapsConfig({ valhalla_mode: tab });
+      const response = await api.mapsRegions();
       if (disposed) return;
-      full = config;
-      job = config.active_job ?? job;
-      tabBusy = false;
-      renderAll();
-      options.onConfigUpdated();
+      regions = response.regions;
+      suggestedIds = response.suggested_region_ids;
+      catalogError = response.catalog_error;
     } catch (error) {
       if (disposed) return;
-      tabBusy = false;
-      setMessage("error", describeError(error, "Could not switch the road-matching mode."));
-      selectedTab =
-        full.settings.valhalla_mode === "remote"
-          ? "remote"
-          : full.settings.valhalla_mode === "off"
-            ? "off"
-            : full.effective_valhalla_mode === "remote"
-              ? "remote"
-              : full.effective_valhalla_mode === "off"
-                ? "off"
-                : "local";
-      renderAll();
+      catalogError = describeError(error, "Could not load regions.");
+    } finally {
+      regionsLoading = false;
+      if (!disposed) renderResults();
     }
   }
 
-  function renderLocalTab(): void {
-    if (!full) return;
-    const config = full;
-    const status = config.valhalla_status;
-
-    const statusCard = el("div", { class: "maps-card" });
-    const row = el("div", { class: "maps-status-row" });
-    row.append(
-      statusPill(
-        valhallaStatusLabel(status.ready, status.state),
-        valhallaStatusClass(status.ready, status.state),
-      ),
-    );
-    const installedName = regionName(config.settings.installed_valhalla_region);
-    if (installedName) row.append(statusPill(installedName, "is-neutral"));
-    statusCard.append(row);
-    if (config.settings.installed_valhalla_region || config.valhalla_tiles_bytes) {
-      statusCard.append(
-        el("div", {
-          class: "maps-hint",
-          text: `Installed routing tiles: ${installedName ?? config.settings.installed_valhalla_region ?? "—"} · ${formatBytes(config.valhalla_tiles_bytes)}`,
-        }),
-      );
-    } else {
-      statusCard.append(
-        el("p", {
-          class: "maps-hint",
-          text: "No routing tiles are installed yet. Choose a region below to download or build routing data.",
-        }),
-      );
-    }
-    if (status.error) {
-      statusCard.append(el("p", { class: "maps-hint maps-warn-text", text: status.error }));
-    }
-    if (status.url) {
-      statusCard.append(el("div", { class: "maps-hint", text: `Valhalla endpoint: ${status.url}` }));
-    }
-    routingHost.append(statusCard);
-
-    suggestedHost = el("div");
-    routingHost.append(suggestedHost);
-    renderSuggested();
-
-    const picker = el("div", { class: "maps-card maps-picker" });
-    picker.append(el("div", { class: "maps-subtitle", text: "Choose a region" }));
-    if (catalogError) {
-      picker.append(el("p", { class: "maps-hint maps-warn-text", text: catalogError }));
-    }
+  function renderPicker(config: MapConfigFull): void {
     const search = el("input", {
-      class: "maps-input maps-search",
-      type: "search",
-      placeholder: "Search regions (e.g. United Kingdom, California, Kenya)",
-      "aria-label": "Search regions",
-      value: searchQuery,
-      autocomplete: "off",
-    }) as HTMLInputElement;
-    search.addEventListener("input", () => {
+      class: "maps-input", type: "search", placeholder: "Search regions",
+      "aria-label": "Search regions", value: searchQuery, autocomplete: "off",
+    });
+    search.oninput = () => {
       searchQuery = search.value;
-      renderRegionList();
-    });
-    picker.append(search);
-
-    chipsHost = el("div", { class: "maps-chips", role: "group", "aria-label": "Continent filter" });
-    picker.append(chipsHost);
-    renderContinentChips();
-
-    regionListHost = el("div", { class: "maps-region-list" });
-    picker.append(regionListHost);
-    renderRegionList();
-    routingHost.append(picker);
-
-    selectedRegionHost = el("div");
-    routingHost.append(selectedRegionHost);
-    renderSelectedRegion();
-
-    const uploadCard = el("div", { class: "maps-card" });
-    uploadCard.append(
-      el("div", { class: "maps-subtitle", text: "Manual upload" }),
-      el("p", {
-        class: "maps-hint",
-        text: "Already have a Valhalla tile archive? Upload a .tar, .zst, or .tar.zst file to install it directly.",
-      }),
+      parent.scrollTop = 0;
+      renderResults();
+    };
+    const filter = el("select", { class: "maps-select", "aria-label": "Continent" });
+    for (const name of CONTINENTS) {
+      filter.append(el("option", { value: name, text: name === "All" ? "All continents" : name }));
+    }
+    filter.value = continent;
+    filter.onchange = () => {
+      continent = filter.value;
+      parent.scrollTop = 0;
+      renderResults();
+    };
+    content.append(
+      hint(kind === "map"
+        ? "Choose where to see streets offline. Road matching stays the same."
+        : "Choose a region for road names and speed limits on this device."),
+      el("div", { class: "maps-filters" }, search, filter),
     );
-    const fileInput = el("input", {
-      class: "maps-file-input",
-      type: "file",
-      accept: ".tar,.zst,.tar.zst",
-      "aria-label": "Upload Valhalla tile archive",
-      disabled: uploadBusy,
-    }) as HTMLInputElement;
-    fileInput.addEventListener("change", () => {
-      const file = fileInput.files?.[0];
-      if (file) void uploadValhallaFile(file, fileInput);
-    });
-    uploadCard.append(fileInput);
-    uploadStatusHost = el("div");
-    uploadCard.append(uploadStatusHost);
-    renderUploadStatus();
-    routingHost.append(uploadCard);
+    if (kind === "routing" && !config.host_capabilities.has_valhalla_builder && !config.worker_configured) {
+      content.append(hint("Only pre-built regions and manual uploads are available."));
+    }
+    content.append(el("div", { class: "maps-results" }));
+    renderResults();
   }
 
-  function renderContinentChips(): void {
-    if (!chipsHost) return;
-    clear(chipsHost);
-    for (const value of CONTINENTS) {
-      const chip = el("button", {
-        class: "maps-chip",
-        type: "button",
-        "aria-pressed": continent === value ? "true" : "false",
-        text: value,
-      });
-      chip.addEventListener("click", () => {
-        continent = value;
-        renderContinentChips();
-        renderRegionList();
-      });
-      chipsHost.append(chip);
-    }
-  }
-
-  function renderSuggested(): void {
-    if (!suggestedHost) return;
-    clear(suggestedHost);
-    if (!full) return;
-    const items: Array<{ id: string; name: string; continent: string }> = [];
-    for (const item of full.suggested_regions) {
-      if (regions.length === 0 || regions.some((region) => region.id === item.id)) items.push(item);
-    }
-    if (items.length === 0) {
-      for (const id of suggestedIds) {
-        const region = regions.find((entry) => entry.id === id);
-        if (region) items.push({ id: region.id, name: region.name, continent: region.continent });
-      }
-    }
-    if (items.length === 0) return;
-
-    const card = el("div", { class: "maps-card maps-suggested" });
-    const head = el("div", { class: "maps-suggested-head" });
-    head.append(icon("map", 16), el("strong", { text: "Suggested for your location" }));
-    card.append(head);
-    const list = el("div", { class: "maps-suggested-chips" });
-    for (const item of items) {
-      const button = el("button", {
-        class: "maps-suggest-chip",
-        type: "button",
-        "aria-pressed": selectedRegionId === item.id ? "true" : "false",
-      });
-      button.append(
-        el("span", { text: item.name }),
-        el("span", { class: "maps-suggest-cont", text: item.continent }),
-      );
-      button.addEventListener("click", () => {
-        selectedRegionId = item.id;
-        renderBasemap();
-        renderSuggested();
-        renderRegionList();
-        renderSelectedRegion();
-      });
-      list.append(button);
-    }
-    card.append(list);
-    suggestedHost.append(card);
-  }
-
-  function renderRegionList(): void {
-    if (!regionListHost) return;
-    clear(regionListHost);
-    if (regions.length === 0) {
-      regionListHost.append(
-        el("p", {
-          class: "maps-hint",
-          text: catalogError ? "Region catalog unavailable." : "Loading regions…",
-        }),
-      );
+  function renderResults(): void {
+    const list = content.querySelector<HTMLElement>(".maps-results");
+    if (!list || !full) return;
+    clear(list);
+    if (regionsLoading || (!regions && !catalogError)) {
+      list.append(el("p", { class: "maps-hint", role: "status", text: "Loading regions…" }));
       return;
     }
+    if (catalogError && (kind === "routing" || !regions?.length)) {
+      list.append(el("div", { class: "maps-status-row" }, hint(catalogError, true),
+        action("Retry", () => void loadRegions(), "maps-text-button")));
+      if (!regions?.length) return;
+    }
+
+    const config = full;
     const query = searchQuery.trim().toLowerCase();
-    const filtered = regions.filter((region) => {
-      if (continent !== "All" && region.continent.toLowerCase() !== continent.toLowerCase()) return false;
-      if (!query) return true;
-      return `${region.name} ${region.id} ${region.parent ?? ""} ${region.continent}`
-        .toLowerCase()
-        .includes(query);
-    });
-    if (filtered.length === 0) {
-      regionListHost.append(el("p", { class: "maps-hint", text: "No regions match your search." }));
+    const relevant = (regions ?? []).filter(region =>
+      (continent === "All" || region.continent === continent) &&
+      [region.name, region.id, region.continent, region.parent].some(s => s?.toLowerCase().includes(query)));
+    if (!relevant.length) {
+      list.append(el("p", { class: "maps-hint", role: "status", text: "No regions found. Try another name or continent." }));
       return;
     }
-    for (const region of filtered) {
-      const item = el("button", {
-        class: "maps-region-item",
-        type: "button",
-        "aria-pressed": selectedRegionId === region.id ? "true" : "false",
-      });
-      const top = el("div", { class: "maps-region-top" });
-      const text = el("div", { class: "maps-region-text" });
-      text.append(el("div", { class: "maps-region-name", text: region.name }));
-      const subParts = [region.parent, region.continent].filter(
-        (part): part is string => Boolean(part),
-      );
-      text.append(el("div", { class: "maps-region-sub", text: subParts.join(" · ") }));
-      top.append(text, regionStatusPill(region));
-      const meta = el("div", { class: "maps-region-meta" });
-      meta.append(
-        el("span", {
-          text:
-            region.hosted && region.hosted_bytes
-              ? `${formatBytes(region.hosted_bytes)} download`
-              : `~${formatMb(region.est_pbf_mb)} map data`,
-        }),
-      );
-      item.append(top, meta);
-      item.addEventListener("click", () => {
-        selectedRegionId = region.id;
-        renderBasemap();
-        renderSuggested();
-        renderRegionList();
-        renderSelectedRegion();
-      });
-      regionListHost.append(item);
+
+    const installed = installedRegion(config, kind);
+    const suggested = new Set([...suggestedIds, ...config.suggested_regions.map(s => s.id)]);
+    const preferred = !query && continent === "All";
+    const rank = (region: RegionItem) => region.id === installed ? 0 : suggested.has(region.id) ? 1 : 2;
+    relevant.sort((a, b) => (preferred ? rank(a) - rank(b) : 0) || a.name.localeCompare(b.name));
+    let prevGroup = "";
+    for (const region of relevant) {
+      const group = preferred ? ["Installed", "Suggested", "All regions"][rank(region)] : "";
+      if (group && group !== prevGroup) {
+        list.append(el("h4", { class: "maps-list-label", text: group }));
+        prevGroup = group;
+      }
+      const item = action("", () => {
+        listScroll = parent.scrollTop;
+        chosen = region;
+        navigate("download");
+      }, "maps-region-item");
+      item.append(el("span", { class: "maps-region-text" },
+        el("strong", { text: region.name }),
+        el("span", { class: "maps-region-sub", text: [region.parent, region.continent].filter(Boolean).join(" · ") }),
+      ));
+      if (region.id === installed) item.append(icon("check", 17));
+      else if (kind === "routing") {
+        let label = region.can_build_locally ? "Local build" : "Unavailable";
+        if (region.hosted) label = region.hosted_bytes ? formatBytes(region.hosted_bytes) : "Download";
+        else if (region.cloud_status === "building" || region.cloud_status === "queued") label = "Building";
+        else if (config.worker_configured) label = "Cloud build";
+        item.append(el("span", { class: "maps-hint", text: label }));
+      }
+      item.append(icon("chevron-right", 16));
+      list.append(item);
     }
   }
 
-  function renderSelectedRegion(): void {
-    if (!selectedRegionHost) return;
-    clear(selectedRegionHost);
-    if (!selectedRegionId) {
-      selectedRegionHost.append(
-        el("p", { class: "maps-hint", text: "Select a region to see download and build options." }),
-      );
+  function renderDownload(config: MapConfigFull, region: RegionItem): void {
+    const mapOnly = kind === "map";
+    const existing = installedRegion(config, kind);
+    const same = existing === region.id;
+    const locked = job?.status === "running";
+    const summary = el("section", { class: "maps-section" });
+    const title = heading(mapOnly ? "map" : "route", mapOnly ? "Offline map" : "Local road matching");
+    if (same) title.append(statusPill("Installed", "is-good"));
+    summary.append(title);
+    content.append(summary);
+
+    if (mapOnly) {
+      summary.append(hint("The offline map will cover " + region.name + " only. Road matching stays the same."));
+      if (config.pmtiles_available && !same) {
+        summary.append(hint("This replaces the current offline map.", true));
+      }
+      const download = labeledButton("btn primary", "download", same ? "Update offline map" : "Download offline map");
+      download.disabled = locked;
+      download.onclick = () => startDownload(region, "auto", false);
+      summary.append(download);
       return;
     }
-    const region = regions.find((entry) => entry.id === selectedRegionId);
-    if (!region) {
-      const card = el("div", { class: "maps-card" });
-      card.append(
-        el("div", { class: "maps-subtitle", text: `Selected region: ${selectedRegionId}` }),
-        el("p", { class: "maps-hint", text: "Region details are unavailable because the catalog did not load." }),
-      );
-      selectedRegionHost.append(card);
-      return;
+
+    if (existing && !same) {
+      summary.append(hint("This replaces local road data for " + regionName(existing) + ". Recorded trips are kept."));
+    } else if (!same && config.valhalla_tiles_bytes) {
+      summary.append(hint("This replaces the current local road data. Recorded trips are kept."));
     }
-
-    const card = el("div", { class: "maps-card maps-selected" });
-    const head = el("div", { class: "maps-status-row" });
-    head.append(el("div", { class: "maps-region-name", text: region.name }), regionStatusPill(region));
-    card.append(head);
-
-    const meta = el("div", { class: "maps-region-meta" });
-    const subParts = [region.parent, region.continent].filter(
-      (part): part is string => Boolean(part),
-    );
-    if (subParts.length > 0) meta.append(el("span", { text: subParts.join(" · ") }));
-    meta.append(
-      el("span", {
-        text:
-          region.hosted && region.hosted_bytes
-            ? `${formatBytes(region.hosted_bytes)} pre-built download`
-            : `~${formatMb(region.est_pbf_mb)} OSM source`,
-      }),
-    );
-    card.append(meta);
-
-    if (region.installed_valhalla) {
-      const installed = el("div", { class: "maps-installed-row" });
-      installed.append(icon("check", 16), el("span", { text: "Routing tiles are installed for this region." }));
-      card.append(installed);
+    if (config.effective_valhalla_mode !== "local") {
+      summary.append(hint("Matching switches to Local after installation."));
     }
-    if (region.installed_pmtiles) {
-      const installed = el("div", { class: "maps-installed-row" });
-      installed.append(icon("check", 16), el("span", { text: "Offline visual map is installed for this region." }));
-      card.append(installed);
+    const includeMap = el("input", { type: "checkbox" });
+    // Keep the current map choice unless the user requests a new offline map.
+    const canDownload = region.hosted || config.worker_configured;
+    if ((canDownload || region.can_build_locally) && installedRegion(config, "map") !== region.id) {
+      summary.append(el("label", { class: "maps-checkbox" }, includeMap,
+        config.pmtiles_available ? "Also replace the offline map and use it for this region" : "Also download and use the offline map"));
     }
-
-    const checkboxLabel = el("label", { class: "maps-checkbox" });
-    const checkbox = el("input", { type: "checkbox" }) as HTMLInputElement;
-    checkbox.checked = alsoExtract;
-    checkbox.addEventListener("change", () => {
-      alsoExtract = checkbox.checked;
-    });
-    checkboxLabel.append(
-      checkbox,
-      el("span", { text: "Also download offline visual map for this region" }),
-    );
-    card.append(checkboxLabel);
-
-    const jobRunning = job?.status === "running";
-    const hasPrebuiltOption = Boolean(region.hosted || full?.worker_configured);
+    function installButton(source: RegionInstallSource, label: string): HTMLButtonElement {
+      const button = labeledButton("btn primary", source === "cloud_build" ? "cloud" : "download", label);
+      button.disabled = locked;
+      button.onclick = () => startDownload(region, source, includeMap.checked);
+      return button;
+    }
 
     if (region.hosted) {
-      const button = labeledButton(
-        "btn primary",
-        "download",
-        installBusy ? "Starting…" : "Download & Install Region",
-      );
-      button.disabled = installBusy || jobRunning;
-      button.addEventListener("click", () => void startInstall(region, "auto", false));
-      card.append(
-        button,
+      const size = region.hosted_bytes ? " · " + formatBytes(region.hosted_bytes) : "";
+      summary.append(installButton("hosted", (same ? "Update road data" : "Download road data") + size));
+    } else if (config.worker_configured) {
+      summary.append(el("div", { class: "maps-consent", role: "note" },
+        el("strong", { text: "Cloud build · about 5–15 minutes" }),
         el("p", {
-          class: "maps-hint",
-          text: "Downloads pre-built tiles directly — runs within your Valhalla tile cache (default 512 MB RAM) with no extra build RAM needed.",
+          class: "maps-consent-text",
+          text: "The build service receives only the region ID. Your GPS points stay private. The download starts automatically when ready.",
         }),
-      );
-    } else if (full?.worker_configured) {
-      const consent = el("div", { class: "maps-consent", role: "note" });
-      const consentTitle = el("div", { class: "maps-consent-title" });
-      consentTitle.append(icon("cloud", 16), el("strong", { text: "Cloud build consent" }));
-      const body = el("p", { class: "maps-consent-text" });
-      body.append(
-        document.createTextNode("Not pre-built yet. Requesting a cloud build sends "),
-        el("strong", { text: "only the region ID" }),
-        document.createTextNode(
-          " (never GPS coordinates or personal data) to build the routing tiles in the cloud (~",
-        ),
-        el("strong", { text: "5–15 minutes" }),
-        document.createTextNode(
-          "). Once finished, Whereabouts downloads it automatically and runs using only your Valhalla tile cache (default 512 MB RAM).",
-        ),
-      );
-      const button = labeledButton(
-        "btn primary",
-        "cloud",
-        installBusy ? "Requesting…" : "Request Cloud Build & Download",
-      );
-      button.disabled = installBusy || jobRunning;
-      button.addEventListener("click", () => void startInstall(region, "cloud_build", true));
-      consent.append(consentTitle, body, button);
-      card.append(consent);
+        installButton("cloud_build", "Request cloud build"),
+      ));
     } else if (!region.can_build_locally) {
-      card.append(
-        el("p", {
-          class: "maps-hint maps-warn-text",
-          text: "This region is not pre-built yet and cloud builds are not configured on this server. Upload a pre-built tiles archive manually below.",
-        }),
+      summary.append(hint("No download is available. You can upload a Valhalla archive in Advanced settings.", true));
+    }
+    const local = el("div", { class: "maps-section" });
+    if (region.can_build_locally) {
+      local.append(
+        hint("Building on this device uses about " + region.est_ram_gb + " GB of RAM and downloads about " +
+          formatMb(region.est_pbf_mb) + " of source data. It may slow down Home Assistant."),
+        installButton("local_build", "Build on this device"),
       );
     } else {
-      card.append(
-        el("p", {
-          class: "maps-hint",
-          text: "This region is not pre-built yet and cloud builds are not configured on this server. Build it locally or upload tiles manually.",
-        }),
-      );
+      local.append(hint(region.local_build_reason || "This device cannot build the region locally."));
     }
-
-    const localRow = el("div", { class: "maps-local-build" });
-    const localButton = labeledButton(
-      "btn",
-      "download",
-      installBusy ? "Starting…" : "Build locally on this device",
-    );
-    localButton.disabled = installBusy || jobRunning || !region.can_build_locally;
-    localButton.addEventListener("click", () => void startInstall(region, "local_build", false));
-    localRow.append(localButton);
-    localRow.append(
-      el("p", {
-        class: !region.can_build_locally && !hasPrebuiltOption ? "maps-hint maps-warn-text" : "maps-hint",
-        text: region.can_build_locally
-          ? `Compiles routing tiles on this device (peaks at ~${region.est_ram_gb} GB build RAM, ~5–15 minutes); running pre-built tiles only uses ~512 MB cache. The device may feel slower while building.`
-          : `Unavailable here: ${region.local_build_reason || "local build is not supported on this device"}. Compiling tiles locally peaks at ~${region.est_ram_gb} GB RAM; running pre-built tiles only uses ~512 MB cache.`,
-      }),
-    );
-    if (hasPrebuiltOption) {
+    if (canDownload) {
       const details = el("details", { class: "maps-local-details" });
-      details.append(
-        el("summary", { text: "Advanced: build locally on this device" }),
-        localRow,
-      );
-      card.append(details);
+      details.append(el("summary", { text: "Local build options" }), local);
+      content.append(details);
     } else {
-      card.append(localRow);
+      content.append(local);
     }
-
-    selectedRegionHost.append(card);
   }
 
-  async function startInstall(
-    region: RegionItem,
-    source: RegionInstallSource,
-    confirmCloud: boolean,
-  ): Promise<void> {
-    if (installBusy) return;
-    installBusy = true;
-    renderSelectedRegion();
-    try {
-      const response = await api.installRegion({
-        region_id: region.id,
-        source,
-        also_extract_pmtiles: alsoExtract,
-        confirm_cloud_request: confirmCloud,
-      });
+  function startDownload(region: RegionItem, source: RegionInstallSource, includeMap: boolean): void {
+    if (job?.status === "running") return;
+    void runAction(async () => {
+      const response = kind === "map"
+        ? await api.extractPmtiles(region.id)
+        : await api.installRegion({
+            region_id: region.id,
+            source,
+            also_extract_pmtiles: includeMap,
+            confirm_cloud_request: source === "cloud_build",
+          });
       if (disposed) return;
-      installBusy = false;
-      adoptJob(response.job);
-      setMessage(
-        "info",
-        `${region.name}: installation started. You can close this panel — it continues in the background.`,
-      );
-      renderAll();
+      job = response.job;
+      setBusy(false);
+      navigate("overview");
+      renderJob();
+      syncJobPolling();
       options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      installBusy = false;
-      if (error instanceof ApiError && error.status === 409) {
-        const detail = describeError(error, "");
-        setMessage(
-          "info",
-          detail || "Cloud build confirmation required. Use “Request Cloud Build & Download” to confirm.",
-        );
-        void reloadAfterChange();
-        return;
-      }
-      setMessage("error", describeError(error, "Could not start the region installation."));
-      renderAll();
+    }, "Could not start the download.");
+  }
+
+  /* ------------------------- optional settings ------------------------- */
+
+  function urlField(id: string, label: string, value: string, placeholder: string): HTMLInputElement {
+    return el("input", {
+      id, type: "url", class: "maps-input", inputmode: "url", placeholder, value,
+      "aria-label": label, autocomplete: "off", spellcheck: "false",
+    });
+  }
+
+  function renderAdvanced(config: MapConfigFull): void {
+    const style = urlField("maps-online-style", "Custom map style URL", config.settings.online_style_url,
+      "https://tiles.openfreemap.org/styles/liberty");
+    const saveStyle = action("Save map style", () => {
+      if (style.reportValidity()) save({ online_style_url: style.value.trim() }, "Online map style saved.");
+    });
+    content.append(el("section", { class: "maps-section" },
+      heading("globe", "Online map style"),
+      hint("Enter a MapLibre style URL or leave it blank to use OpenFreeMap."),
+      style, saveStyle,
+    ));
+
+    const input = el("input", {
+      class: "maps-file-input", type: "file", accept: ".tar,.zst,.tar.zst",
+      "aria-label": "Valhalla routing archive", disabled: job?.status === "running",
+    });
+    const upload = action("Upload and install", () => {
+      const file = input.files?.[0];
+      if (!file || job?.status === "running") return;
+      void runAction(async () => {
+        upload.textContent = "Uploading…";
+        try {
+          await api.uploadValhalla(file);
+          if (disposed) return;
+          setBusy(false);
+          navigate("overview");
+          setMessage("success", "Routing archive installed.");
+          await reloadAfterChange();
+        } finally {
+          upload.textContent = "Upload and install";
+        }
+      }, "Could not upload the routing archive.");
+    });
+    upload.disabled = true;
+    input.onchange = () => { upload.disabled = !input.files?.length || job?.status === "running"; };
+    content.append(el("section", { class: "maps-section maps-upload" },
+      heading("route", "Manual upload"),
+      hint("Install a Valhalla archive (.tar, .zst or .tar.zst). This replaces local road data and enables local matching."),
+      input, upload,
+    ));
+    const status = config.valhalla_status;
+    const details = el("section", { class: "maps-section" }, heading("sliders", "Storage & service"));
+    if (config.pmtiles_available) {
+      details.append(hint("Offline map · " + regionName(config.settings.installed_pmtiles_region) +
+        (config.pmtiles_bytes ? " · " + formatBytes(config.pmtiles_bytes) : "")));
     }
+    if (config.valhalla_tiles_bytes) details.append(hint("Road data · " + formatBytes(config.valhalla_tiles_bytes)));
+    if (status.url) details.append(hint("Local Valhalla · " + status.url));
+    details.append(hint(config.host_capabilities.free_disk_gb.toFixed(1) + " GB available"));
+    content.append(details);
+  }
+
+  function renderRemote(config: MapConfigFull): void {
+    const settings = config.settings;
+    const server = urlField("maps-remote-url", "Valhalla server URL", settings.remote_valhalla_url,
+      "https://valhalla.example.com");
+    server.required = true;
+    const key = el("input", {
+      id: "maps-remote-key", type: "password", class: "maps-input", autocomplete: "new-password",
+      placeholder: settings.has_remote_api_key ? "Leave blank to keep the saved key" : "Optional",
+    });
+    const auth = el("select", { id: "maps-remote-auth", class: "maps-select" });
+    for (const method of REMOTE_KEY_MODES) {
+      auth.append(el("option", { value: method.value, text: method.label }));
+    }
+    auth.value = settings.remote_api_key_mode;
+    const live = el("input", { type: "checkbox" });
+    live.checked = settings.remote_live_matching;
+    const form = el("form", { class: "maps-section" },
+      el("div", { class: "maps-field" }, el("label", { for: server.id, text: "Valhalla server URL" }), server),
+      el("div", { class: "maps-field" }, el("label", { for: key.id, text: "API key" }), key),
+      el("div", { class: "maps-field" }, el("label", { for: auth.id, text: "Send key using" }), auth),
+      el("label", { class: "maps-checkbox" }, live, "Also send live positions (more API requests)"),
+      el("button", { type: "submit", class: "btn primary", text: config.effective_valhalla_mode === "remote"
+        ? "Save settings" : "Use remote server" }),
+    );
+    form.onsubmit = event => {
+      event.preventDefault();
+      save({
+        valhalla_mode: "remote",
+        remote_valhalla_url: server.value.trim(),
+        remote_api_key_mode: auth.value as RemoteApiKeyMode,
+        remote_live_matching: live.checked,
+        ...(key.value.trim() ? { remote_valhalla_api_key: key.value.trim() } : {}),
+      }, "Remote settings saved.");
+    };
+    if (settings.has_remote_api_key) {
+      form.append(action("Clear saved key", () => save({ clear_remote_api_key: true }, "Remote key cleared."), "btn danger"));
+    }
+    content.append(hint("This server receives GPS points when each trip ends. Use a trusted HTTPS server."), form);
   }
 
   function renderPendingRematch(): void {
     clear(pendingHost);
-    if (!full) {
-      pendingHost.hidden = true;
-      return;
-    }
-    const count = full.pending_rematch_count ?? 0;
-    const canMatch =
-      full.valhalla_status.ready ||
-      (full.effective_valhalla_mode === "remote" && Boolean(full.settings.remote_valhalla_url));
-    if (count <= 0 || !canMatch) {
-      pendingHost.hidden = true;
-      return;
-    }
-    pendingHost.hidden = false;
-    const banner = el("div", { class: "maps-card maps-rematch-banner" });
-    const text = el("div", { class: "maps-rematch-text" });
-    text.append(
-      icon("route", 18),
-      el("span", {
-        text: `${count} GPS-only trip${count === 1 ? "" : "s"} can now be matched to roads with Valhalla.`,
-      }),
-    );
-    const button = el("button", { class: "btn primary", type: "button", disabled: rematchBusy });
-    if (rematchBusy) button.append(el("span", { class: "status-dot" }), document.createTextNode("Queuing…"));
-    else button.append(icon("refresh", 18), document.createTextNode(`Re-match ${count} pending trips`));
-    button.addEventListener("click", () => void rematchPending());
-    banner.append(text, button);
-    pendingHost.append(banner);
-  }
-
-  async function rematchPending(): Promise<void> {
-    if (rematchBusy) return;
-    rematchBusy = true;
-    renderPendingRematch();
-    try {
-      const response = await api.rematchPending();
-      if (disposed) return;
-      rematchBusy = false;
-      if (full) full.pending_rematch_count = 0;
-      setMessage(
-        "success",
-        response.queued > 0
-          ? `Queued ${response.queued} trip${response.queued === 1 ? "" : "s"} for road matching.`
-          : "No pending trips were queued.",
-      );
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      rematchBusy = false;
-      setMessage("error", describeError(error, "Could not queue the pending trips for matching."));
-      renderAll();
-    }
-  }
-
-  /* ------------------------------ remote ----------------------------- */
-
-  function renderRemoteTab(): void {
-    if (!full) return;
-    const config = full;
-
-    const callout = el("div", { class: "maps-callout maps-callout-info", role: "note" });
-    callout.append(
-      el("h4", { text: "Defaults to Trip-End Matching Only" }),
-      el("p", {
-        text: "When bringing your own remote Valhalla URL or API key, Whereabouts automatically defaults to trip-end matching only: live view uses raw GPS while driving and only sends 1–2 requests to Valhalla when each trip ends. This cuts API calls by ~99% to protect free-tier quotas, avoid rate limits, and prevent surprise bills.",
-      }),
-    );
-    routingHost.append(callout);
-
-    const card = el("div", { class: "maps-card" });
-
-    const urlField = el("div", { class: "maps-field" });
-    urlField.append(el("label", { for: "maps-remote-url", text: "Remote Valhalla URL" }));
-    const urlInput = el("input", {
-      id: "maps-remote-url",
-      class: "maps-input",
-      type: "url",
-      inputmode: "url",
-      placeholder: "https://valhalla.example.com",
-      value: remoteUrlValue,
-      autocomplete: "off",
-      spellcheck: "false",
-    }) as HTMLInputElement;
-    urlInput.addEventListener("input", () => {
-      remoteUrlValue = urlInput.value;
-    });
-    urlField.append(
-      urlInput,
-      el("span", {
-        class: "maps-hint",
-        text: "The base URL of your Valhalla server. HTTPS is recommended.",
-      }),
-    );
-    card.append(urlField);
-
-    const keyField = el("div", { class: "maps-field" });
-    const keyHead = el("div", { class: "maps-field-head" });
-    keyHead.append(el("label", { for: "maps-remote-key", text: "API key" }));
-    if (config.settings.has_remote_api_key) {
-      keyHead.append(statusPill("Saved (leave blank to keep)", "is-good"));
-    }
-    keyField.append(keyHead);
-    const keyInput = el("input", {
-      id: "maps-remote-key",
-      class: "maps-input",
-      type: "password",
-      placeholder: config.settings.has_remote_api_key ? "Leave blank to keep the saved key" : "Optional API key",
-      value: remoteKeyValue,
-      autocomplete: "new-password",
-    }) as HTMLInputElement;
-    keyInput.addEventListener("input", () => {
-      remoteKeyValue = keyInput.value;
-    });
-    keyField.append(keyInput);
-    if (config.settings.has_remote_api_key) {
-      const clearRow = el("div", { class: "maps-inline-actions" });
-      const clearButton = labeledButton("btn ghost", "close", "Clear key");
-      clearButton.disabled = remoteSaving;
-      clearButton.addEventListener("click", () => void clearRemoteKey());
-      clearRow.append(clearButton);
-      keyField.append(clearRow);
-    }
-    card.append(keyField);
-
-    const authField = el("div", { class: "maps-field" });
-    authField.append(el("label", { for: "maps-remote-auth", text: "Auth header" }));
-    const select = el("select", { id: "maps-remote-auth", class: "maps-select" }) as HTMLSelectElement;
-    for (const option of REMOTE_KEY_MODES) {
-      const item = el("option", { value: option.value, text: option.label }) as HTMLOptionElement;
-      if (option.value === remoteKeyMode) item.selected = true;
-      select.append(item);
-    }
-    select.addEventListener("change", () => {
-      remoteKeyMode = select.value as RemoteApiKeyMode;
-    });
-    authField.append(select);
-    card.append(authField);
-
-    const liveLabel = el("label", { class: "maps-checkbox" });
-    const liveCheckbox = el("input", { type: "checkbox" }) as HTMLInputElement;
-    liveCheckbox.checked = remoteLiveValue;
-    liveCheckbox.addEventListener("change", () => {
-      remoteLiveValue = liveCheckbox.checked;
-    });
-    liveLabel.append(
-      liveCheckbox,
-      el("span", {
-        text: "Also match live driving positions remotely (uses ~100× more API requests — only recommended for your own server)",
-      }),
-    );
-    card.append(liveLabel);
-
-    const row = el("div", { class: "maps-inline-actions" });
-    const save = el("button", { class: "btn primary", type: "button", disabled: remoteSaving });
-    if (remoteSaving) save.append(el("span", { class: "status-dot" }), document.createTextNode("Saving…"));
-    else save.append(icon("check", 18), document.createTextNode("Save Remote Settings"));
-    save.addEventListener("click", () => void saveRemoteSettings());
-    row.append(save);
-    card.append(row);
-
-    routingHost.append(card);
-  }
-
-  async function saveRemoteSettings(): Promise<void> {
-    if (remoteSaving) return;
-    remoteSaving = true;
-    renderRouting();
-    const key = remoteKeyValue.trim();
-    try {
-      const config = await api.updateMapsConfig({
-        valhalla_mode: "remote",
-        remote_valhalla_url: remoteUrlValue.trim(),
-        remote_api_key_mode: remoteKeyMode,
-        remote_live_matching: remoteLiveValue,
-        ...(key ? { remote_valhalla_api_key: key } : {}),
-      });
-      if (disposed) return;
-      full = config;
-      remoteUrlValue = config.settings.remote_valhalla_url ?? remoteUrlValue;
-      remoteKeyMode = config.settings.remote_api_key_mode ?? remoteKeyMode;
-      remoteLiveValue = config.settings.remote_live_matching === true;
-      remoteKeyValue = "";
-      remoteSaving = false;
-      setMessage("success", "Remote Valhalla settings saved.");
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      remoteSaving = false;
-      setMessage("error", describeError(error, "Could not save the remote Valhalla settings."));
-      renderAll();
-    }
-  }
-
-  async function clearRemoteKey(): Promise<void> {
-    if (remoteSaving) return;
-    remoteSaving = true;
-    renderRouting();
-    try {
-      const config = await api.updateMapsConfig({ clear_remote_api_key: true });
-      if (disposed) return;
-      full = config;
-      remoteKeyValue = "";
-      remoteSaving = false;
-      setMessage("success", "Remote API key cleared.");
-      renderAll();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      remoteSaving = false;
-      setMessage("error", describeError(error, "Could not clear the remote API key."));
-      renderAll();
-    }
-  }
-
-  /* ----------------------------- GPS only ---------------------------- */
-
-  function renderOffTab(): void {
-    const card = el("div", { class: "maps-card" });
-    card.append(
-      el("div", { class: "maps-subtitle", text: "Record trips as GPS only" }),
-      el("p", {
-        class: "maps-hint",
-        text: "Live tracking, places, and trip history work immediately without Valhalla. Trips are saved as GPS only — no road names, speed limits, or driving events are calculated until you match them.",
-      }),
-      el("p", {
-        class: "maps-hint",
-        text: "You can match any GPS-only trip later from the trip inspector, or automatically after installing routing tiles. Your recorded GPS points are kept intact.",
-      }),
-    );
-    const row = el("div", { class: "maps-status-row" });
-    row.append(statusPill("GPS only — no road matching", "is-neutral"));
-    card.append(row);
-    routingHost.append(card);
+    const count = full?.pending_rematch_count ?? 0;
+    const canMatch = full?.effective_valhalla_mode === "remote" ||
+      (full?.effective_valhalla_mode === "local" && full.valhalla_status.ready);
+    pendingHost.hidden = !count || !canMatch;
+    if (pendingHost.hidden) return;
+    const label = "Match " + count + (count === 1 ? " GPS trip" : " GPS trips") + " to roads";
+    pendingHost.append(action(label, () => {
+      void runAction(async () => {
+        const result = await api.rematchPending();
+        if (disposed) return;
+        if (full) full.pending_rematch_count = 0;
+        renderPendingRematch();
+        setMessage("success", result.queued ? "Road matching queued for " + result.queued +
+          (result.queued === 1 ? " trip." : " trips.") : "No pending trips.");
+        options.onConfigUpdated();
+      }, "Could not queue road matching.");
+    }, "btn"));
   }
 
   /* ------------------------------- jobs ------------------------------ */
@@ -1340,14 +753,8 @@ export function buildMapsDialogView(
     const title = el("div", { class: "maps-job-title" });
     title.append(icon("download", 16), el("strong", { text: stageLabel(current.stage) }));
     titleWrap.append(title);
-    const subText =
-      current.status === "failed"
-        ? current.error && current.message && current.message !== current.error
-          ? current.message
-          : ""
-        : current.message || (current.status === "running" ? "Working…" : stageLabel(current.status));
-    if (subText) {
-      titleWrap.append(el("div", { class: "maps-hint", text: subText }));
+    if (current.status === "running" && current.message && current.message !== stageLabel(current.stage)) {
+      titleWrap.append(hint(current.message));
     }
     head.append(titleWrap);
 
@@ -1362,7 +769,6 @@ export function buildMapsDialogView(
       dismiss.addEventListener("click", () => {
         job = null;
         renderJob();
-        renderBasemap();
       });
       head.append(dismiss);
     }
@@ -1376,6 +782,7 @@ export function buildMapsDialogView(
       const attrs: Record<string, string> = {
         class: "maps-progress",
         role: "progressbar",
+        "aria-label": stageLabel(current.stage),
         "aria-valuemin": "0",
         "aria-valuemax": "100",
       };
@@ -1401,7 +808,7 @@ export function buildMapsDialogView(
       card.append(
         el("p", {
           class: "maps-job-eta",
-          text: "This may take 5–15 minutes — you can close this panel and trips will keep recording in the background.",
+          text: "You can close this panel. Trips keep recording.",
         }),
       );
     } else if (current.status === "failed") {
@@ -1426,39 +833,62 @@ export function buildMapsDialogView(
     if (card) jobHost.append(card);
   }
 
-  function adoptJob(next: MapJob | null): void {
-    const wasRunning = job?.status === "running";
-    job = next;
-    renderJob();
-    syncJobPolling();
-    if (wasRunning && job?.status !== "running") void reloadAfterChange();
-  }
-
   function syncJobPolling(): void {
-    const shouldPoll = !disposed && job?.status === "running";
-    if (shouldPoll && jobPollTimer === null) {
-      jobPollTimer = window.setInterval(() => {
-        void pollJob();
-      }, 3000);
-    } else if (!shouldPoll && jobPollTimer !== null) {
+    if (!disposed && job?.status === "running") {
+      if (jobPollTimer === null) jobPollTimer = window.setInterval(() => void pollJob(), 3000);
+    } else if (jobPollTimer !== null) {
       window.clearInterval(jobPollTimer);
       jobPollTimer = null;
     }
   }
 
+  async function reloadAfterChange(): Promise<void> {
+    regions = null;
+    try {
+      const config = await api.mapsConfig();
+      if (disposed) return;
+      full = config;
+      if (page === "overview" || page === "download") renderContent();
+      if (page === "regions") void loadRegions();
+      options.onConfigUpdated();
+    } catch {
+      if (!disposed) setMessage("error", "Could not refresh map settings. Reopen this panel to retry.");
+    }
+  }
+
+  function applyJob(next: MapJob | null): void {
+    const wasRunning = job?.status === "running";
+    job = next;
+    renderJob();
+    syncJobPolling();
+    const running = job?.status === "running";
+    if (wasRunning === running) return;
+    // Another viewer may start or finish a download while this form is open.
+    // Keep any unsaved map style intact.
+    if (page === "advanced" && !busy) {
+      const input = content.querySelector<HTMLInputElement>(".maps-upload input");
+      const upload = content.querySelector<HTMLButtonElement>(".maps-upload button");
+      if (input && upload) {
+        input.disabled = running;
+        upload.disabled = running || !input.files?.length;
+      }
+    }
+    if (!running) {
+      void reloadAfterChange();
+    } else if (!busy && (page === "overview" || page === "download")) {
+      renderContent();
+    }
+  }
+
   async function pollJob(): Promise<void> {
-    if (disposed || pollInFlight) return;
+    if (disposed || pollInFlight || job?.status !== "running") return;
+    const id = job.id;
     pollInFlight = true;
     try {
       const response = await api.mapsJob();
-      if (disposed) return;
-      const wasRunning = job?.status === "running";
-      job = response.job ?? null;
-      renderJob();
-      syncJobPolling();
-      if (wasRunning && job?.status !== "running") await reloadAfterChange();
+      if (!disposed && job?.id === id && job.status === "running") applyJob(response.job);
     } catch {
-      /* transient polling error; keep the timer running */
+      /* The next poll will retry. */
     } finally {
       pollInFlight = false;
     }
@@ -1472,98 +902,61 @@ export function buildMapsDialogView(
       const response = await api.cancelMapsJob();
       if (disposed) return;
       cancelBusy = false;
-      job = response.job ?? job;
-      setMessage(
-        response.cancelled ? "info" : "error",
-        response.cancelled ? "Map job cancelled." : "The map job could not be cancelled.",
-      );
-      renderAll();
-      syncJobPolling();
-      options.onConfigUpdated();
+      applyJob(response.job);
+      if (!response.cancelled) setMessage("error", "The map job could not be cancelled.");
     } catch (error) {
       if (disposed) return;
       cancelBusy = false;
       setMessage("error", describeError(error, "Could not cancel the map job."));
-      renderAll();
+      renderJob();
     }
   }
-
-  /* ----------------------------- upload ------------------------------ */
-
-  function renderUploadStatus(): void {
-    if (!uploadStatusHost) return;
-    clear(uploadStatusHost);
-    if (!uploadStatus) return;
-    uploadStatusHost.append(el("p", { class: "maps-hint", text: uploadStatus }));
-  }
-
-  async function uploadValhallaFile(file: File, input: HTMLInputElement): Promise<void> {
-    if (uploadBusy) return;
-    uploadBusy = true;
-    uploadStatus = `Uploading ${file.name} (${formatBytes(file.size)})…`;
-    renderUploadStatus();
-    try {
-      const response = await api.uploadValhalla(file);
-      if (disposed) return;
-      uploadBusy = false;
-      uploadStatus = `Uploaded ${file.name} (${formatBytes(response.bytes)}).`;
-      input.value = "";
-      renderUploadStatus();
-      setMessage("success", `Uploaded ${file.name}.`);
-      await reloadAfterChange();
-      options.onConfigUpdated();
-    } catch (error) {
-      if (disposed) return;
-      uploadBusy = false;
-      uploadStatus = describeError(error, "Could not upload the tile archive.");
-      input.value = "";
-      renderUploadStatus();
-    }
-  }
-
-  /* --------------------------- live snapshot ------------------------- */
 
   function updateFromSnapshot(next: MapConfig): void {
-    if (disposed) return;
-    const wasRunning = job?.status === "running";
-    job = next.active_job ?? null;
-    if (full) {
-      full.pending_rematch_count = next.pending_rematch_count;
-      full.pmtiles_available = next.pmtiles_available;
-      full.pmtiles_bytes = next.pmtiles_available ? full.pmtiles_bytes : null;
-      full.settings.pmtiles_version = next.pmtiles_version;
-      full.settings.installed_pmtiles_region = next.installed_pmtiles_region;
-      full.settings.installed_valhalla_region = next.installed_valhalla_region;
-      full.valhalla_status.ready = next.valhalla_ready;
-      full.valhalla_status.state = next.valhalla_state;
+    if (disposed || !full) return;
+    // Snapshots only include running jobs. Fetch the result once, then leave it
+    // visible until dismissed, especially if a background download failed.
+    if (next.active_job) applyJob(next.active_job);
+    else if (job?.status === "running") void pollJob();
+
+    const changed = full.effective_map_mode !== next.map_mode ||
+      full.effective_valhalla_mode !== next.valhalla_mode ||
+      full.settings.online_style_url !== next.online_style_url ||
+      full.settings.remote_live_matching !== next.remote_live_matching ||
+      full.settings.installed_pmtiles_region !== next.installed_pmtiles_region ||
+      full.settings.installed_valhalla_region !== next.installed_valhalla_region ||
+      full.pmtiles_available !== next.pmtiles_available ||
+      full.valhalla_status.ready !== next.valhalla_ready ||
+      full.valhalla_status.state !== next.valhalla_state;
+    const countChanged = full.pending_rematch_count !== next.pending_rematch_count;
+    full.pending_rematch_count = next.pending_rematch_count;
+    full.effective_map_mode = next.map_mode;
+    full.effective_valhalla_mode = next.valhalla_mode;
+    full.settings.online_style_url = next.online_style_url;
+    full.settings.remote_live_matching = next.remote_live_matching;
+    full.pmtiles_available = next.pmtiles_available;
+    full.settings.installed_pmtiles_region = next.installed_pmtiles_region;
+    full.settings.installed_valhalla_region = next.installed_valhalla_region;
+    full.valhalla_status.ready = next.valhalla_ready;
+    full.valhalla_status.state = next.valhalla_state;
+    if (page === "overview" && !busy) {
+      if (changed) renderContent();
+      else if (countChanged) renderPendingRematch();
     }
-    renderJob();
-    renderPendingRematch();
-    syncJobPolling();
-    if (wasRunning && job?.status !== "running") void reloadAfterChange();
   }
 
-  /* ------------------------------- boot ------------------------------ */
-
+  options.title.classList.add("maps-title");
+  options.title.tabIndex = -1;
   parent.append(root);
   void loadInitial();
-
   return {
     root,
     dispose(): void {
       disposed = true;
-      if (jobPollTimer !== null) {
-        window.clearInterval(jobPollTimer);
-        jobPollTimer = null;
-      }
+      syncJobPolling();
       root.remove();
     },
-    focus(): void {
-      const target = root.querySelector<HTMLElement>(
-        ".maps-tab[aria-selected='true'], button:not([disabled]), input:not([disabled]), select:not([disabled])",
-      );
-      target?.focus();
-    },
+    focus: () => options.title.focus({ preventScroll: true }),
     updateFromSnapshot,
   };
 }

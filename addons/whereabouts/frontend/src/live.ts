@@ -133,6 +133,7 @@ export class LiveFeed {
           })),
           places: Array.isArray(parsed.places) ? parsed.places : [],
           units: parsed.units === "metric" ? "metric" : "imperial",
+          map_config: parsed.map_config,
         });
         this.setStatus("open");
       } catch {

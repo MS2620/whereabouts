@@ -745,17 +745,18 @@ function openMapsDialog(): void {
   if (mapsDialogView) return;
   const overlay = createDialog(
     "Maps & Routing",
-    "Choose online or offline maps and how trips match to roads.",
+    "",
     () => {
       mapsDialogView?.dispose();
       mapsDialogView = null;
     },
   );
+  overlay.root.classList.add("maps-overlay");
   const view = buildMapsDialogView(overlay.body, {
+    title: overlay.title,
     onConfigUpdated: () => {
       void feed?.refreshNow();
     },
-    onClose: () => overlay.close(),
   });
   mapsDialogView = view;
   overlay.open();
@@ -862,6 +863,7 @@ interface DialogView {
 interface DialogShell {
   root: HTMLElement;
   body: HTMLElement;
+  title: HTMLElement;
   close(): void;
   open(): void;
 }
@@ -879,10 +881,9 @@ function createDialog(title: string, subtitle: string, onClose: () => void): Dia
   });
   const sheet = el("div", { class: "detail-sheet" });
   const head = el("div", { class: "detail-head" });
-  head.append(
-    el("div", { class: "detail-title", text: title }),
-    el("div", { class: "detail-sub", text: subtitle }),
-  );
+  const heading = el("div", { class: "detail-title", text: title });
+  head.append(heading);
+  if (subtitle) head.append(el("div", { class: "detail-sub", text: subtitle }));
   const closeBtn = el("button", { class: "icon-btn close-btn", type: "button", "aria-label": "Close" });
   closeBtn.append(icon("close", 20));
   head.append(closeBtn);
@@ -911,6 +912,7 @@ function createDialog(title: string, subtitle: string, onClose: () => void): Dia
   return {
     root: overlay,
     body,
+    title: heading,
     close,
     open() {
       document.body.append(overlay);

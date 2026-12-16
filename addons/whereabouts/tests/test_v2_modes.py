@@ -92,6 +92,20 @@ async def test_public_config_never_exposes_the_remote_key(runtime):
     assert "top-secret" not in repr(full)
 
 
+async def test_overview_uses_catalog_names_for_each_installed_region(runtime):
+    user = runtime.user_settings
+    user.installed_pmtiles_region = "europe/great-britain/england/south-east"
+    user.installed_valhalla_region = "europe/macedonia"
+    full = await runtime.map_config_full()
+    assert full["installed_region_names"] == {
+        "europe/great-britain/england/south-east": "South East England",
+        "europe/macedonia": "North Macedonia",
+    }
+    user.installed_pmtiles_region = None
+    user.installed_valhalla_region = "custom"
+    assert (await runtime.map_config_full())["installed_region_names"] == {}
+
+
 async def test_map_config_summary_and_snapshot(runtime):
     runtime.user_settings.selected_region_id = "europe/great-britain"
     summary = await runtime.map_config_summary()

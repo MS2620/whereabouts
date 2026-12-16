@@ -33,7 +33,7 @@ Whereabouts turns GPS updates from your household's phones (via **Overland** or 
 |---|---|
 | ![Live Map Dark](docs/screenshots/live-map-dark.png) | ![Live Map Light](docs/screenshots/live-map-light.png) |
 
-| Trip Inspector (Speed Chart, Road Breakdown & Events) | Maps & Routing Manager (191-Region Catalog) |
+| Trip Inspector (Speed Chart, Road Breakdown & Events) | Maps & Routing (Offline Map and Local Road Matching) |
 |---|---|
 | ![Trip Inspector](docs/screenshots/trip-inspector.png) | ![Maps and Routing](docs/screenshots/maps-routing.png) |
 
@@ -92,8 +92,15 @@ Home Assistant's add-on **Configuration** tab (`addons/whereabouts/config.yaml`)
 
 ## Maps, Regions & Built-in Valhalla
 
-- **Online maps:** Out of the box, Whereabouts renders OpenFreeMap (switching automatically between dark and light styles) or any custom MapLibre style JSON URL configured in **Maps & Routing**.
-- **Offline regional maps & cloud builds:** Open **Maps & Routing** in the UI to pick from **191 Geofabrik regions**. If a region archive already exists in the catalog, it downloads straight to `/data/maps/` (which is automatically excluded from HA backups by `backup_exclude: ["maps/*"]`). If not yet built, opting in sends *only* the region ID to the Worker to trigger [`.github/workflows/build-region.yml`](.github/workflows/build-region.yml) (~5–15 min wait), then downloads it once published.
+Open **Maps & Routing** with the globe icon. You can use a worldwide online map while keeping road matching on your Home Assistant device.
+
+- Under **Map display**, choose **Online** for worldwide OpenFreeMap coverage or **Offline** for street detail in one downloaded region. Tap the region name to change it.
+- Under **Road matching**, choose **Local** for road names and speed limits on your device, **Remote** to use a trusted Valhalla server, or **GPS only** to record trips without matching. Remote matching sends trip locations to your server when each trip ends. Sending live positions is optional.
+- To download a region, choose **Offline** or **Local** and search the 191-region catalog. Review what will be replaced before starting the download. When downloading road data, you can also opt into downloading the offline map.
+- Open **Advanced settings** for a custom MapLibre style URL, manual Valhalla archive uploads, or storage and service details.
+
+If road data is unavailable for download, **Request cloud build** sends only the region ID to the [build service](.github/workflows/build-region.yml). The download starts once the build finishes, usually in 5–15 minutes. Home Assistant backups exclude downloaded files in `/data/maps/`.
+
 - **Built-in Valhalla lifecycle:** On startup, if a valid `valhalla_tiles.tar` is found, Whereabouts generates `/data/valhalla.json` and launches `valhalla_service` internally on `127.0.0.1:8002` with a health check and exponential-backoff watchdog. If no tiles exist yet, the container still boots cleanly in `no_tiles` state so the UI and GPS ingestion keep working. Never build large Valhalla tile extracts on an 8 GB HAOS host — pre-built extracts or GitHub Actions handle heavy compilation cleanly.
 
 ---

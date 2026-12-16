@@ -210,6 +210,7 @@ export interface MapConfig {
 }
 
 export interface MapConfigFull {
+  installed_region_names?: Record<string, string>;
   settings: {
     map_mode: MapMode | null;
     online_style_url: string;

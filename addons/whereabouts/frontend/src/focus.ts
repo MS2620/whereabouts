@@ -7,13 +7,18 @@
 export function trapFocus(container: HTMLElement): () => void {
   const handler = (event: KeyboardEvent) => {
     if (event.key !== "Tab") return;
-    const focusable = container.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])',
-    );
+    const focusable = Array.from(container.querySelectorAll<HTMLElement>(
+      'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, summary, [tabindex]:not([tabindex="-1"])',
+    )).filter(element => {
+      // Chromium can report a layout rectangle even inside collapsed details.
+      if (element.checkVisibility) return element.checkVisibility({ visibilityProperty: true });
+      return element.getClientRects().length > 0 &&
+        (element.matches("summary") || !element.closest("details:not([open])"));
+    });
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
+    if (event.shiftKey && (document.activeElement === first || document.activeElement?.getAttribute("tabindex") === "-1")) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && document.activeElement === last) {

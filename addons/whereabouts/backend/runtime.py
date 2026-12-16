@@ -357,6 +357,11 @@ class Runtime:
     async def map_config_full(self) -> dict[str, Any]:
         user = self.user_settings
         status = self.valhalla.status_dict()
+        # The overview should not need the hosted download catalog for display names.
+        installed_names = {}
+        for region_id in (user.installed_pmtiles_region, user.installed_valhalla_region):
+            if region_id and (region := rc.get_region(region_id)):
+                installed_names[region_id] = region["name"]
         pmtiles_path = self.effective_pmtiles_path()
         pmtiles_bytes: int | None = None
         if pmtiles_path is not None:
@@ -366,6 +371,7 @@ class Runtime:
                 pmtiles_bytes = None
         return {
             "settings": user.public_dict(),
+            "installed_region_names": installed_names,
             "effective_map_mode": self.effective_map_mode(),
             "effective_valhalla_mode": self.effective_valhalla_mode(),
             "valhalla_status": status,

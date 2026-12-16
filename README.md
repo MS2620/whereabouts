@@ -12,6 +12,8 @@ Self-hosted, privacy-first family location and journey tracking for Home Assista
   <img src="screenshots/promo.webp" alt="Whereabouts 30-second demo: Alex drives across the live family map, arrives home, and a trip summary counts up 8.6 km, 11:46 moving, 44 km/h average and 60 km/h max" width="900">
 </p>
 
+**Guides, tips and troubleshooting:** [Whereabouts Wiki](https://github.com/MS2620/whereabouts/wiki)
+
 ## What Whereabouts is and what it does
 
 Whereabouts turns GPS updates from your household's phones (via **Overland** or **OwnTracks** on iOS) into a live family map, road-snapped journey history, and driving analytics inside Home Assistant — keeping location history on your own server instead of selling or streaming it to third-party cloud platforms.

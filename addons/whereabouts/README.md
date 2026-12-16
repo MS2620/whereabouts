@@ -10,6 +10,8 @@ backups) lives in the [repository README](https://github.com/MS2620/whereabouts#
   <img src="https://raw.githubusercontent.com/MS2620/whereabouts/main/screenshots/promo.webp" alt="Whereabouts 30-second demo: Alex drives across the live family map, arrives home, and a trip summary shows 8.6 km, 11:46 moving, 44 km/h average and 60 km/h max" width="900">
 </p>
 
+Guides, tips and troubleshooting: [Whereabouts Wiki](https://github.com/MS2620/whereabouts/wiki)
+
 ## Layout
 
 ```

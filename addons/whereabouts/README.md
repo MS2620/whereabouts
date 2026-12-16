@@ -1,10 +1,10 @@
 <h1 align="center">
-  <img src="../../whereabouts.svg" alt="Whereabouts" width="376">
+  <img src="https://raw.githubusercontent.com/MS2620/whereabouts/main/whereabouts.svg" alt="Whereabouts" width="376">
 </h1>
 
 FastAPI backend, trip state machine, Valhalla map-matching client and MapLibre UI for Home
 Assistant OS, served through HA Ingress. Operator setup (installing, pairing phones, tunnel,
-backups) lives in the [repository README](../../README.md); this file documents the add-on itself.
+backups) lives in the [repository README](https://github.com/MS2620/whereabouts#readme); this file documents the add-on itself.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/MS2620/whereabouts/main/screenshots/promo.webp" alt="Whereabouts 30-second demo: Alex drives across the live family map, arrives home, and a trip summary shows 8.6 km, 11:46 moving, 44 km/h average and 60 km/h max" width="900">

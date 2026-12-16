@@ -9,7 +9,11 @@ Self-hosted, privacy-first family location and journey tracking for Home Assista
 </p>
 
 <p align="center">
-  <img src="screenshots/live-map-dark.png" alt="Whereabouts Live Map in Dark Mode showing aliased demo people Alex, Sam, and Jordan around Oxford" width="900">
+  <video src="https://raw.githubusercontent.com/MS2620/whereabouts/main/screenshots/promo.webm" poster="https://raw.githubusercontent.com/MS2620/whereabouts/main/screenshots/live-map-dark.png" autoplay muted loop playsinline controls width="900" aria-label="Whereabouts demo video"></video>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/MS2620/whereabouts/main/screenshots/promo.webm">Watch the 30-second demo video</a>
 </p>
 
 ## What Whereabouts is and what it does
@@ -191,7 +195,7 @@ Contributions are welcome! Here is everything needed to hack on the backend, fro
 | [`.github/workflows/build-addon.yml`](.github/workflows/build-addon.yml) | Runs tests/checks on push/PR and builds multi-arch GHCR images (`amd64`, `aarch64`) on `v*` tags or `workflow_dispatch`. |
 | [`.github/workflows/build-region.yml`](.github/workflows/build-region.yml) | Builds regional Valhalla archives from Geofabrik PBFs and merges `regions.json` into the `catalog` GitHub Release. |
 | [`tools/`](tools) | Catalog sync script (`sync_allowed_regions.py`), CI build script (`ci/build_and_publish_region.py`), PowerShell/WSL manual tile tooling, and Phase 0 validation (`validate_phase0.py`). See [`tools/README.md`](tools/README.md). |
-| `screenshots/` | Showcase PNGs rendered with synthetic aliased demo data (and the `whereabouts.svg` logo in the repo root). |
+| `screenshots/` | Showcase PNGs and the 30-second demo video (`promo.webm`), rendered with synthetic aliased demo data (and the `whereabouts.svg` logo in the repo root). |
 | [`addons/valhalla_gb/`](addons/valhalla_gb) | Deprecated 1.x companion add-on (see [`addons/valhalla_gb/DOCS.md`](addons/valhalla_gb/DOCS.md)). |
 
 ### Running Locally for Development

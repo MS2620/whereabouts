@@ -151,9 +151,11 @@ With the Home Assistant `cloudflared` add-on:
 ```yaml
 additional_hosts:
   - hostname: track-ingest.yourdomain.com
-    service: http://local-whereabouts:8125
+    service: http://3047fb19-whereabouts:8125
 ```
-*(Or `http://<haos-lan-ip>:8125` if cloudflared runs with `host_network` or on another machine.)* As recommended WAF hardening on Cloudflare, block non-`POST` methods and paths outside `/ingest/`.
+`3047fb19-whereabouts` is the app's hostname when installed as in Option A; a local add-on (Option B) is `local-whereabouts`. If yours differs, use the **Hostname** shown on the app's info page in Home Assistant. Use `http://<haos-lan-ip>:8125` if cloudflared runs with `host_network` or on another machine.
+
+As recommended WAF hardening on Cloudflare, block non-`POST` methods and paths outside `/ingest/`.
 
 ---
 

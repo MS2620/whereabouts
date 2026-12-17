@@ -1,7 +1,8 @@
 """Trip segmentation state machine (plan p9) for drives, rides and walks.
 
 Drives and rides are judged by speed:
-  start         > 80 m moved at > 2.0 m/s, or labelled automotive
+  start         > 80 m moved since the last report at > 2.0 m/s, or within the last minute
+                when faster than on foot; sooner when labelled automotive
   -> DWELL      slower than 0.8 m/s, or on foot, for > 45 s
   DWELL ->      resumes after > 50 m or > 2.0 m/s, unless on foot
   end           stopped for trip_dwell_seconds (zone_dwell_seconds inside a HA zone)
@@ -253,11 +254,18 @@ def _step_idle(ds: DeviceState, fix: _Fix, zones: list[dict[str, Any]]) -> list[
         if len(ds.park_points) >= 2
         else from_anchor
     )
+    # The anchor follows a phone that is not on a trip yet, so one that reports every few
+    # seconds never gets far from it, however fast it goes.
+    in_last_minute = max(haversine_m(lat, lon, fix.lat, fix.lon) for _, lat, lon in ds.park_points)
     automotive = is_automotive(fix.activity)
     started = (
-        max(from_anchor, from_prev) > START_DISPLACEMENT_M
-        and (fix.speed > START_SPEED_MPS or automotive)
-    ) or (automotive and from_anchor > 30.0)
+        (
+            max(from_anchor, from_prev) > START_DISPLACEMENT_M
+            and (fix.speed > START_SPEED_MPS or automotive)
+        )
+        or (in_last_minute > START_DISPLACEMENT_M and fix.speed > FOOT_MAX_MPS)
+        or (automotive and from_anchor > 30.0)
+    )
     if not started:
         return []
     # Backdate to the oldest parked point of the last minute (leaving the driveway).

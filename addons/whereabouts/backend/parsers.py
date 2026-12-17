@@ -5,6 +5,14 @@ import math
 from datetime import datetime, timezone
 from typing import Any
 
+from .state_machine import STOP_DWELL_START_S
+
+# OwnTracks "bs"; 0 means unknown.
+OWNTRACKS_CHARGING = {1: False, 2: True, 3: True}
+OWNTRACKS_MOVE_MODE = 2
+# No new fix for this long means the phone stood still, not that it is between two fixes.
+PING_STILL_S = 300
+
 
 def _parse_iso_ts(value: Any) -> int | None:
     if value is None:
@@ -40,13 +48,15 @@ def _as_float(value: Any) -> float | None:
     return number if math.isfinite(number) else None
 
 
-def _battery(value: Any) -> float | None:
+def _percent(value: Any) -> float | None:
     pct = _as_float(value)
-    if pct is None:
-        return None
-    if 0.0 < pct <= 1.0:
-        pct *= 100.0
-    return round(max(0.0, min(100.0, pct)), 1)
+    return None if pct is None else round(max(0.0, min(100.0, pct)), 1)
+
+
+def _battery(value: Any) -> float | None:
+    """Overland's battery level, a fraction of 1."""
+    level = _as_float(value)
+    return _percent(level * 100.0 if level is not None and 0.0 < level <= 1.0 else level)
 
 
 def _activity(value: Any) -> str | None:
@@ -154,8 +164,23 @@ def parse_overland(payload: Any) -> list[dict[str, Any]]:
     return points
 
 
+def _standing_since(fix: dict[str, Any], until: int) -> list[dict[str, Any]]:
+    """Fixes for a phone that stopped at ``fix`` and was still there at ``until``.
+
+    The trip logic needs three of them to end a drive: where it stopped, one after
+    STOP_DWELL_START_S and one after the dwell time.
+    """
+    stopped = fix["ts_utc"] + 1
+    still = {**fix, "speed_mps": 0.0, "bearing_deg": None}
+    return [{**still, "ts_utc": ts} for ts in (stopped, stopped + STOP_DWELL_START_S + 1, until)]
+
+
 def parse_owntracks(payload: Any) -> list[dict[str, Any]]:
-    """Parse an OwnTracks location message (single object or list of objects)."""
+    """Parse an OwnTracks location message (single object or list of objects).
+
+    Android and iOS differ. Android leaves out every value that is zero, and while standing
+    still it only repeats its last fix in a "ping", with the time of that fix.
+    """
     if payload is None:
         return []
     items: list[Any]
@@ -172,21 +197,26 @@ def parse_owntracks(payload: Any) -> list[dict[str, Any]]:
     for item in items:
         if not isinstance(item, dict):
             continue
-        msg_type = item.get("_type", "location")
-        if msg_type not in ("location", "waypoint", None):
-            continue
+        if item.get("_type", "location") not in ("location", None):
+            continue  # e.g. a "waypoint": a place someone saved, not where the phone is
         ts = item.get("tst")
         if isinstance(ts, str) and ts.isdigit():
             ts = int(ts)
         if ts is None:
             ts = _parse_iso_ts(item.get("timestamp") or item.get("created_at"))
         vel = _as_float(item.get("vel"))  # OwnTracks reports km/h
+        if vel is None and "_id" in item and item.get("m") == OWNTRACKS_MOVE_MODE:
+            # Only Android sends an _id. In Move mode it uses GPS, which knows the speed: zero.
+            # In the other modes the speed may just as well be unknown.
+            vel = 0.0
         speed_mps = None if vel is None or vel < 0 else vel / 3.6
-        charging = item.get("batt_charging") if "batt_charging" in item else item.get("bs")
+        charging = item.get("batt_charging")
         if isinstance(charging, str):
             charging = charging.lower() in ("charging", "full", "plugged")
         elif charging is not None:
             charging = bool(charging)
+        else:
+            charging = OWNTRACKS_CHARGING.get(_as_float(item.get("bs")))
         point = _base_point(
             ts_utc=ts,
             lat=_as_float(item.get("lat")),
@@ -196,9 +226,14 @@ def parse_owntracks(payload: Any) -> list[dict[str, Any]]:
             bearing_deg=_as_float(item.get("cog") or item.get("bear")),
             altitude_m=_as_float(item.get("alt")),
             activity=_activity(item.get("motion") or item.get("activity")),
-            battery_pct=_battery(item.get("batt")),
+            battery_pct=_percent(item.get("batt")),
             is_charging=charging,
         )
-        if point:
+        if point is None:
+            continue
+        sent = _parse_iso_ts(item.get("created_at"))
+        if item.get("t") == "p" and sent is not None and sent - point["ts_utc"] >= PING_STILL_S:
+            points.extend(_standing_since(point, sent))
+        else:
             points.append(point)
     return points

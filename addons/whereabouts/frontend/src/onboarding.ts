@@ -61,7 +61,7 @@ export function renderOnboarding(root: HTMLElement, callbacks: OnboardingCallbac
     ),
     el("p", {
       text:
-        "Whereabouts needs at least one tracked phone. Create one now — you'll get a one-time token to paste into Overland or OwnTracks on that iPhone. The map itself is fully local.",
+        "Whereabouts needs at least one tracked phone. Create one now — you'll get a one-time token to paste into Overland (iPhone) or OwnTracks (iPhone or Android) on that phone. Location history stays on your Home Assistant.",
     }),
   );
 
@@ -106,7 +106,7 @@ export function renderOnboarding(root: HTMLElement, callbacks: OnboardingCallbac
       device,
       heading: `${name} is ready`,
       intro:
-        "Copy this token into the logging app on the iPhone. It is shown only once — Whereabouts stores just a hash of it.",
+        "Copy this token into the logging app on that phone. It is shown only once — Whereabouts stores just a hash of it.",
       doneLabel: "Continue to the map",
       onDone: () => {
         if (created) {

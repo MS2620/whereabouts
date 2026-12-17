@@ -1075,6 +1075,11 @@ button { cursor: pointer; }
 
 .token-warning svg { flex: none; color: var(--warning); margin-top: 1px; }
 
+.token-setup { margin: 0; font-size: 12.5px; }
+.token-setup dt { font-weight: 600; }
+.token-setup dd { margin: 0 0 8px; color: var(--text-2); }
+.token-setup dd:last-child { margin-bottom: 0; }
+
 .dialog-view,
 .token-view {
   display: grid;

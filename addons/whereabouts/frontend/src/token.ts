@@ -87,15 +87,18 @@ export function renderTokenView(options: TokenViewOptions): TokenViewHandle {
     note.append(icon("warning", 16), el("span", { text: warning }));
     box.append(note);
   }
-  const detail = el("div", { class: "token-warning" });
-  detail.append(
-    icon("warning", 16),
-    el("span", {
-      text:
-        `Device ID ${device.id}. Send it as "Authorization: Bearer <token>" to POST /ingest/overland or /ingest/owntracks.`,
-    }),
-  );
-  box.append(detail);
+  const setup = el("dl", { class: "token-setup" });
+  for (const [app, how] of [
+    ["Overland (iPhone)", "Paste it as the access token. The address ends in /ingest/overland."],
+    [
+      "OwnTracks (iPhone or Android)",
+      "Use HTTP mode and paste it as the password, with any username. The address ends in /ingest/owntracks.",
+    ],
+    ["Device ID", String(device.id)],
+  ]) {
+    setup.append(el("dt", { text: app }), el("dd", { text: how }));
+  }
+  box.append(setup);
 
   const done = el("button", { class: "btn primary", type: "button", text: doneLabel });
   done.addEventListener("click", () => {

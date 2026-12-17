@@ -1006,7 +1006,7 @@ function buildAddDeviceView(
       body.replaceChildren();
       tokenView = renderTokenView({
         device,
-        intro: `Shown once for ${name}. Paste it into the logging app on that iPhone as a Bearer token.`,
+        intro: `Shown once for ${name}. Paste it into the logging app on that phone.`,
         doneLabel: "Done",
         onDone: () => {
           tokenView?.dispose();

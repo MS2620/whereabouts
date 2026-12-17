@@ -16,7 +16,7 @@ Self-hosted, privacy-first family location and journey tracking for Home Assista
 
 ## What Whereabouts is and what it does
 
-Whereabouts turns GPS updates from your household's phones (via **Overland** or **OwnTracks** on iOS) into a live family map, road-snapped journey history, and driving analytics inside Home Assistant — keeping location history on your own server instead of selling or streaming it to third-party cloud platforms.
+Whereabouts turns GPS updates from your household's phones (**Overland** on iPhone, **OwnTracks** on iPhone or Android) into a live family map, road-snapped journey history, and driving analytics inside Home Assistant — keeping location history on your own server instead of selling or streaming it to third-party cloud platforms.
 
 - **Live Family Map & Named Places:** See where each person is in real time, live vehicle/foot trails, battery and charging state, current street name, live speed, posted speed limit, and how long someone has been at a Home Assistant Zone (`Home`, `Office`, `Gym`, etc.).
 - **Automatic Travel Mode Detection:** Automatically distinguishes **Driving**, **Cycling**, and **Walking** from speed and phone motion activity, hiding road speed-limit alerts when walking or riding a bike.
@@ -116,21 +116,32 @@ If road data is unavailable for download, **Request cloud build** sends only the
 ### 1. Register devices in the UI
 1. Open **Whereabouts** from the Home Assistant sidebar (**Ingress**, port `8099`, protected by HA auth/MFA and only reachable from Ingress/loopback).
 2. Click **Add another phone** (top bar) or **Manage devices** to create one device per phone.
-3. Copy the **one-time bearer token** immediately — only its SHA-256 hash is stored on the server.
+3. Copy the **one-time token** immediately — only its SHA-256 hash is stored on the server.
 4. Use **Manage devices → Replace token** to rotate a leaked/lost token (keeping trip history intact), or **Remove unused device** before fixes arrive.
 
-### 2. Configure your iPhone logger
+### 2. Set up the app on the phone
 
-Grant **Always Allow** location, **Precise Location**, and **Background App Refresh**.
+**iPhone: Overland or OwnTracks.** Grant **Always Allow** location, **Precise Location**, and **Background App Refresh**.
 
-| Setting | Overland (iOS) | OwnTracks (iOS) + CarPlay / Driving Shortcut |
+| Setting | Overland | OwnTracks + CarPlay / Driving Shortcut |
 |---|---|---|
 | Logging mode | Continuous (`Automotive`) | Significant while parked; Move Mode while driving |
 | Distance filter | 10–15 m (5 m in towns) | `locatorDisplacement`: 20–25 m |
 | Time interval | 3–5 s while moving | `locatorInterval`: 10–15 s |
 | Upload interval | 15 s batch while driving | Immediate HTTP POST |
-| Endpoint | `https://<ingest-host>/ingest/overland` | `https://<ingest-host>/ingest/owntracks` |
-| Auth | Access Token (`Authorization: Bearer`) | `HTTP Headers`: `Authorization: Bearer <token>` |
+| Endpoint | `https://<ingest-host>/ingest/overland` | Mode `HTTP`, URL `https://<ingest-host>/ingest/owntracks` |
+| Auth | The token as the Access Token | **Authentication** and **Password** switched on: any UserID, the token as the password |
+
+**Android: OwnTracks.**
+
+1. Install [OwnTracks](https://play.google.com/store/apps/details?id=org.owntracks.android). When it asks, allow location **all the time** and notifications.
+2. Open **☰ → Preferences → Connection**. Set **Mode** to `HTTP`, **URL** to `https://<ingest-host>/ingest/owntracks`, **Username** to anything, and **Password** to the token.
+3. On the map, tap the monitoring button at the top and choose **Move**. It records drives in detail, but uses more battery. The default, **Significant Changes**, saves battery but can miss trips.
+4. Check **☰ → Status**. `Response 200` means it works; `HTTP code 401` means the token is wrong.
+
+OwnTracks on Android doesn't report whether you are walking, cycling, or driving, so walks are not recorded as trips and bike rides count as drives.
+
+Any other logger that sends one of these two formats can sign in with the header `Authorization: Bearer <token>`, or with the token as the password of HTTP Basic authentication.
 
 ### 3. Remote 4G/5G ingestion (Cloudflare Tunnel)
 
@@ -238,7 +249,7 @@ npm run dev
 Run these locally before opening a pull request (matching [`.github/workflows/build-addon.yml`](.github/workflows/build-addon.yml)):
 
 ```sh
-# 1. Full backend test suite (367 tests; no network or HA needed)
+# 1. Full backend test suite (no network or HA needed)
 cd addons/whereabouts
 python -m pytest
 

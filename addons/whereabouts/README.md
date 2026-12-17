@@ -65,13 +65,16 @@ addons/whereabouts/
 
 1. Both parsers produce points with `ts_utc, lat, lon, accuracy_m, speed_mps, bearing_deg,
    altitude_m, activity, battery_pct, is_charging`. Overland `speed = -1` and OwnTracks `vel < 0`
-   become "unknown", not "stopped".
+   become "unknown", not "stopped". OwnTracks on Android leaves out a `vel` of zero, which counts as
+   stopped in Move mode only, and repeats its last fix in a ping every 15 minutes: that ping becomes
+   fixes of a phone standing still, so a trip ends and "last seen" stays current.
 2. `prefilter`: drop accuracy > 50 m, implied speed > 61 m/s (teleport; needs two agreeing fixes),
    timestamps > 15 min in the future, and < 30 m wandering while parked and slow. Rejected points
    are still stored with `is_valid = 0` and a `reject_reason`.
 3. Duplicate timestamps are dropped per batch and against the DB, so an over-eager logger retry is
    harmless.
-4. State machine: `PARKED → MOVING` at > 80 m displacement plus > 2 m/s (or automotive activity);
+4. State machine: `PARKED → MOVING` at > 80 m displacement plus > 2 m/s (or automotive activity),
+   or > 80 m within a minute at > 4.5 m/s, for phones that report every few seconds;
    `MOVING → DWELL_PENDING` after > 45 s below 0.8 m/s; back to `MOVING` on > 50 m or > 2 m/s;
    `DWELL_PENDING → FINALISING` after `trip_dwell_seconds` (`zone_dwell_seconds` inside an HA
    Zone). Trip start is backdated up to 60 s to the parked anchors.
@@ -110,10 +113,15 @@ The UI exposes these under **Manage devices** (replace a lost token; remove a ne
 there is no read endpoint for raw points outside a trip.
 
 Ingestion listener (8125, published to the host): `POST /ingest/overland`, `POST /ingest/owntracks`
-(per-device `Authorization: Bearer`, compared in constant time against every stored hash),
-`GET /health`. No UI or read endpoints exist here, and no ingest routes exist on 8099. A successful
-POST returns `{stored, valid, rejected, trips_started, trips_finished}`, plus `"result": "ok"` on
-`/ingest/overland`, without which Overland never deletes the batch.
+(per-device token, compared in constant time against every stored hash), `GET /health`. The token
+comes as `Authorization: Bearer`, or as the password of HTTP Basic with any username, because
+OwnTracks on Android knows no other way. No UI or read endpoints exist here, and no ingest routes
+exist on 8099.
+
+A successful POST to `/ingest/overland` returns
+`{result: "ok", stored, valid, rejected, trips_started, trips_finished}`; without that `"ok"`
+Overland never deletes the batch. `/ingest/owntracks` returns `[]`, the list of messages OwnTracks
+expects, also for messages of no use here: anything but a 2xx blocks the phone's queue.
 
 ## Local development
 
@@ -122,7 +130,7 @@ From `addons/whereabouts`:
 ```sh
 python -m pip install -r requirements.txt
 python -m pip install pytest pytest-asyncio   # only for the tests
-python -m pytest                              # 52 tests; fakes for matcher/HA, temp DB, no network
+python -m pytest                              # fakes for matcher/HA, temp DB, no network
 python -m tests.smoke_dual_listener           # both listeners, synthetic trip, stub matcher
 python -m tests.smoke_real_matcher            # both listeners, real backend.matching, stub Valhalla
 ```

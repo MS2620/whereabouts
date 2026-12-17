@@ -6,6 +6,10 @@
 > and stop/remove `valhalla_gb`; removing it will not affect your existing
 > configuration or your tiles. This documentation is retained only for users
 > still on RoadTrack 1.x.
+>
+> The app store no longer offers it: its `config.yaml` is now named
+> `legacy-config.yaml`. To install it as a local app anyway, copy this folder
+> and change that name back.
 
 # Valhalla GB Map Matcher
 

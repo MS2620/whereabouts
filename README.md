@@ -205,7 +205,7 @@ Contributions are welcome! Here is everything needed to hack on the backend, fro
 | [`.github/workflows/build-region.yml`](.github/workflows/build-region.yml) | Builds regional Valhalla archives from Geofabrik PBFs and merges `regions.json` into the `catalog` GitHub Release. |
 | [`tools/`](tools) | Catalog sync script (`sync_allowed_regions.py`), CI build script (`ci/build_and_publish_region.py`), PowerShell/WSL manual tile tooling, and Phase 0 validation (`validate_phase0.py`). See [`tools/README.md`](tools/README.md). |
 | `screenshots/` | Showcase PNGs and the 30-second animated demo (`promo.webp`), rendered with synthetic aliased demo data (and the `whereabouts.svg` logo in the repo root). |
-| [`addons/valhalla_gb/`](addons/valhalla_gb) | Deprecated 1.x companion add-on (see [`addons/valhalla_gb/DOCS.md`](addons/valhalla_gb/DOCS.md)). |
+| [`addons/valhalla_gb/`](addons/valhalla_gb) | Retired 1.x companion add-on, no longer offered in the store (see [`addons/valhalla_gb/DOCS.md`](addons/valhalla_gb/DOCS.md)). |
 
 ### Running Locally for Development
 

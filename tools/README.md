@@ -14,7 +14,7 @@ GAOS host only mmaps a pre-built `valhalla_tiles.tar`.
 | Pre-build `valhalla_tiles.tar` from Geofabrik GB PBF | `build_gb_tiles.ps1` |
 | Extract `gb.pmtiles` for the Whereabouts UI | `extract_gb_pmtiles.ps1` |
 | Copy both files into `/share/...` | manual (Samba / SSH add-on), paths printed by the scripts |
-| Install and start `/addons/valhalla_gb` | Home Assistant UI |
+| Install and start `/addons/valhalla_gb` as a local app (first rename `legacy-config.yaml` to `config.yaml`) | Home Assistant UI |
 | Verify the image end to end on the PC | `test_container.ps1` (synthetic extract, no downloads) |
 | Verify add-on RAM < 1.2 GB | `smoke_test_valhalla.sh --container ...` (inside HAOS SSH) |
 | Verify sample `/trace_attributes` < 150 ms | `smoke_test_valhalla.sh` / `smoke_test_valhalla.ps1` |
@@ -188,7 +188,9 @@ changes.
 
 ## Verifying on HAOS
 
-Install `addons/valhalla_gb`, start it, then from the HAOS SSH add-on:
+Copy `addons/valhalla_gb` to Home Assistant as a local app, rename its
+`legacy-config.yaml` to `config.yaml`, install and start it, then from the HAOS
+SSH add-on:
 
 ```sh
 # copy the sample request into the share first, e.g. via Samba
@@ -273,7 +275,9 @@ python -I tools/validate_phase0.py
 
 Checks, all read-only:
 
-* `addons/valhalla_gb/config.yaml`: key set, `arch` is amd64, share mount is
+* app store: `addons/whereabouts` is the only folder with a `config.*` file, so
+  Home Assistant offers nothing else;
+* `addons/valhalla_gb/legacy-config.yaml`: key set, `arch` is amd64, share mount is
   `read_only: true`, **no `ports:` block**, options match the schema and the
   defaults sit inside the declared ranges;
 * `Dockerfile`: base image is tag-pinned (not `latest`), scripts are copied,

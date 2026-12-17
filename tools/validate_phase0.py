@@ -2,7 +2,8 @@
 """Offline (no Docker, no network) validation of the Whereabouts phase 0 artefacts.
 
 Checks:
-  * addons/valhalla_gb/config.yaml structure and safety properties
+  * the app store offers Whereabouts only, not the retired valhalla_gb app
+  * addons/valhalla_gb/legacy-config.yaml structure and safety properties
   * addons/valhalla_gb/Dockerfile image pinning and absence of build steps
   * run.sh / make_valhalla_config.sh syntax and build/tile guards
   * smoke fixtures decode as Polyline6 and match the sample A96 trace
@@ -190,11 +191,19 @@ def to_int(value):
     except (TypeError, ValueError):
         return None
 
-# --- config.yaml -------------------------------------------------------------
+# --- app store ---------------------------------------------------------------
+def check_store():
+    """Home Assistant offers every folder that has a config.yaml, config.yml or config.json."""
+    print("app store")
+    offered = sorted(path.parent.name for path in (REPO / "addons").glob("*/config.*"))
+    check(offered == ["whereabouts"], f"only whereabouts is offered (found {offered})")
+
+
+# --- legacy-config.yaml ------------------------------------------------------
 def check_config():
-    print("config.yaml")
-    path = ADDON / "config.yaml"
-    if not check(path.is_file(), "config.yaml exists"):
+    print("legacy-config.yaml")
+    path = ADDON / "legacy-config.yaml"
+    if not check(path.is_file(), "legacy-config.yaml exists"):
         return
     config, parser_name = load_yaml(path)
     ok(f"parsed with {parser_name}")
@@ -616,6 +625,8 @@ def check_build_config():
 
 def main() -> int:
     print(f"Whereabouts phase 0 validation ({REPO})")
+    print()
+    check_store()
     print()
     if not ADDON.is_dir():
         fail("addons/valhalla_gb is missing")
